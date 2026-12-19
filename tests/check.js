@@ -22,8 +22,36 @@ try{
   assert(api.contrast('#767676','#FFFFFF')>4.5);
   assert(api.contrast('#777777','#FFFFFF')<4.5);
   assert.equal(api.contrast('#FF0000','#FFFFFF').toFixed(4),'3.9985');
-  for(const palette of ['light','dark'])assert(api.colors({...api.fresh(),colors:api.palettes[palette]}).every(c=>c.ratio>=4.5));
-  assert(api.colors({...api.fresh(),colors:api.palettes.example}).every(c=>c.ratio<4.5));
+  for(const key of ['light','dark','teal','example']){
+    const colors=api.palettes[key],pairs=api.colors({...api.fresh(),colors}),bad=pairs.filter(c=>!c.pass);
+    assert.equal(Object.keys(colors).length,16);
+    assert.equal(pairs.length,23);
+    assert.equal(new Set(pairs.map(c=>c.name)).size,pairs.length);
+    assert.deepEqual(bad.map(c=>c.key),key==='example'?['normal','warn','error']:[]);
+    for(const item of pairs){
+      assert.equal(item.pass,item.ratio>=item.min);
+      assert.equal(item.ratio,api.contrast(colors[item.key],colors[item.base]));
+    }
+    assert.equal(pairs.find(c=>c.key==='focus'&&c.base==='selected').min,3);
+    assert.equal(pairs.find(c=>c.key==='onPrimary'&&c.base==='pressed').min,4.5);
+    assert(check(bad.length?1:0,process.execPath,[cli,'palette',key]).includes(colors.focus));
+  }
+  check(2,process.execPath,[cli,'palette','constructor']);
+  const blank=api.fresh();
+  const legacy={...blank,version:1,colors:{bg:'#111827',normal:'#86EFAC',warn:'#FCD34D',error:'#ABCDEF'},reviews:{U3:{status:'pass',note:'до обновления'}}};
+  const migrated=api.validate(legacy);
+  assert.equal(migrated.version,2);
+  assert.equal(migrated.colors.ink,api.palettes.dark.ink);
+  for(const [key,value] of Object.entries(legacy.colors))assert.equal(migrated.colors[key],value);
+  assert.deepEqual(migrated.reviews,legacy.reviews);
+  assert.equal(api.review(migrated,'U5').status,'unknown');
+  assert.equal(api.review(migrated,'U6').status,'unknown');
+  assert.deepEqual(api.validate(migrated),migrated);
+  assert.throws(()=>api.validate({...blank,colors:legacy.colors}));
+  assert.throws(()=>api.validate({...blank,colors:{...blank.colors,focus:'red'}}));
+  const flat={...blank,colors:{...blank.colors,onPrimary:blank.colors.primary}};
+  assert(api.colors(flat).some(c=>c.key==='onPrimary'&&c.ratio===1&&!c.pass));
+  assert(api.documentText(flat,true).includes('1,000:1'));
   for(const bad of ['#fff','yellow','123456','#FFFFFZ',null])assert.throws(()=>api.hex(bad));
   const keys=Object.keys(api.profiles);
   assert.equal(keys.length,6);
@@ -36,25 +64,29 @@ try{
     for(const platform of ['web','desktop']){
       p.platform=platform;
       const checks=api.checks(p),ids=checks.map(c=>c[0]);
-      assert.equal(checks.length,8);
-      assert.equal(new Set(ids).size,8);
-      assert.equal(api.summary(p).unknown,8);
+      assert.equal(checks.length,10);
+      assert.equal(new Set(ids).size,10);
+      assert.equal(api.summary(p).unknown,10);
       for(const mode of Object.keys(api.modes))for(const client of Object.keys(api.clients)){
         p.client=client;p.mode=mode;
         const doc=api.documentText(p,true);
         if(client!=='plain')assert.equal(doc.split('\n')[0],prefixes[client]);
         else assert(!doc.includes('engineering-ui'));
-        for(const [id,,name,task,expected] of checks)assert(doc.includes(task)&&doc.includes(expected)&&doc.includes(name),id);
+        for(const [id,,name,task,expected] of checks)assert((mode!=='test'||doc.includes(task))&&doc.includes(expected)&&doc.includes(name),id);
+        for(const label of sc.copy)assert(doc.includes(label));
+        for(const value of Object.values(p.colors))assert(doc.includes(value));
         assert(doc.includes(api.modes[mode][1]));
         assert.deepEqual(p,api.validate(JSON.parse(JSON.stringify(p))));
         variants++;
       }
     }
+    const reportText=api.documentText(p);
+    for(const [id,,name,task,expected] of api.checks(p))assert(reportText.includes(task)&&reportText.includes(expected)&&reportText.includes(name),id);
     const critical=api.checks(p).find(c=>c[1]==='P0')[0];
     p.reviews[critical]={status:'fail',note:'Учебное наблюдение'};
     p.reviews.U1={status:'na',note:''};
     const totals=api.summary(p);
-    assert.equal(totals.critical,1);assert.equal(totals.unknown,6);assert.equal(totals.missing,1);
+    assert.equal(totals.critical,1);assert.equal(totals.unknown,8);assert.equal(totals.missing,1);
     const file=path.join(tmp,scenario+'.json');
     fs.writeFileSync(file,JSON.stringify(p));
     assert.equal(check(0,process.execPath,[cli,'report',file]),api.documentText(p));
@@ -71,9 +103,11 @@ try{
   const project=path.join(tmp,'Мой проект');fs.mkdirSync(project);
   for(const args of [['shared'],['all'],['opencode'],['all','--project',project],['opencode','--project',project]])check(0,'sh',['install.command',...args]);
   for(const dir of ['.agents/skills','.claude/skills','.config/opencode/skills','Мой проект/.agents/skills','Мой проект/.opencode/skills','Мой проект/.claude/skills']){
-    assert(fs.existsSync(path.join(tmp,dir,'engineering-ui','SKILL.md')));
+    for(const file of ['SKILL.md','references/forms.md','references/colors.md','scripts/palette.js'])
+      assert(fs.existsSync(path.join(tmp,dir,'engineering-ui',file)));
+    check(0,process.execPath,[path.join(tmp,dir,'engineering-ui/scripts/run.js'),'palette','dark']);
   }
   const custom=path.join(tmp,'.agents/skills/engineering-ui/SKILL.md');
   fs.writeFileSync(custom,'LOCAL');check(1,'sh',['install.command']);assert.equal(fs.readFileSync(custom,'utf8'),'LOCAL');
-  console.log('OK · '+variants+' вариантов · 6 файлов проекта · контраст, JSON, CLI, установка и защита локальных изменений');
+  console.log('OK · '+variants+' вариантов · 6 установок · контраст, JSON, CLI, установка и защита локальных изменений');
 }finally{fs.rmSync(tmp,{force:true,recursive:true})}

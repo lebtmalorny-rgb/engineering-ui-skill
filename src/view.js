@@ -31,8 +31,10 @@
   const current=()=>api.profiles[p.scenario];
   const title=()=>p.title.trim()||current().title;
   function plan(){
-    text('currentTitle',title());text('currentGoal',p.goal.trim()||current().goal);
-    text('risk',current().risk);text('remedy',current().remedy);
+    text('fieldExample',current().copy[0]);text('actionExample',current().copy[1]);
+    text('exampleHint',current().copy[2]);
+    text('risk','Риск — '+current().risk.charAt(0).toLowerCase()+current().risk.slice(1));
+    text('remedy',current().remedy);
     current().zones.forEach((z,i)=>text('zone'+i,z));
     text('auditTitle',title()+' · '+current().label+' · '+api.platforms[p.platform][0]);
   }
@@ -45,74 +47,144 @@
     const s=api.summary(p),total=api.checks(p).length;
     text('navCount',(total-s.unknown)+'/'+total);
     text('progress','Пройдено '+s.pass+' · Проблемы '+s.fail+' · Не проверено '+s.unknown+' · Неприменимо '+s.na);
-    text('progressText','По P0 проблем '+s.critical+', не проверено '+s.pending+'. Всего отметок без обоснования — '+s.missing+'.');
+    text('progressText','P0 · проблем '+s.critical+' · не проверено '+s.pending+(s.missing?' · без обоснования по всем пунктам '+s.missing:''));
   }
   function filter(){
     const key=by('filter').value;
     const cards=all('.check');
-    for(const el of cards) el.hidden=!(key==='all'||el.dataset.status===key||el.dataset.level===key);
+    for(const el of cards)el.hidden=!(key==='all'||el.dataset.status===key||el.dataset.level===key);
     by('empty').hidden=cards.some(el=>!el.hidden);
   }
   function items(){
     const holder=by('items');holder.replaceChildren();
     for(const [id,level,name,action,expect] of api.checks(p)){
-      const r=api.review(p,id),card=make('article',undefined,'card check');
+      const r=api.review(p,id),card=make('details',undefined,'check');
       card.dataset.status=r.status;card.dataset.level=level;
-      const desc=make('div'),entry=make('div'),status=make('select'),msg=make('textarea');
+      const summary=make('summary'),state=make('span',api.labels[r.status],'checkState');
+      summary.append(make('span',id+' · '+level,'tag '+level),name,state);
+      const body=make('div',undefined,'checkBody'),desc=make('div'),entry=make('div'),status=make('select'),msg=make('textarea');
       const expected=make('p');expected.append(make('b','Ожидается. '),expect);
-      desc.append(make('span',id+' · '+level,'tag '+level),make('h3',name),make('p',action),expected);
+      desc.append(make('p',action),expected);
       const lab=make('label','Результат '+id);status.id='status-'+id;
       options(status,api.labels,r.status);lab.append(status);
       const obs=make('label','Наблюдение или основание '+id);msg.id='note-'+id;
-      msg.rows=2;msg.maxLength=1200;msg.value=r.note;msg.placeholder='Что произошло, где это видно';
-      obs.append(msg);entry.append(lab,obs);card.append(desc,entry);holder.append(card);
+      msg.rows=2;msg.maxLength=1200;msg.value=r.note;
+      obs.append(msg);entry.append(lab,obs);body.append(desc,entry);card.append(summary,body);holder.append(card);
+      if(holder.children.length===1)card.open=true;
       function update(){
         p.reviews[id]={status:status.value,note:msg.value};card.dataset.status=status.value;
-        changed();progress();
+        state.textContent=api.labels[status.value];changed();progress();
       }
-      status.onchange=()=>{update();filter();if(card.hidden)by('filter').focus()};
+      status.onchange=update;
       msg.oninput=update;
+      // Keep the note editable if the new status no longer matches the filter.
+      card.ontoggle=()=>{
+        if(!card.open && card.isConnected){
+          const hadFocus=card.contains(document.activeElement);
+          filter();
+          if(hadFocus&&card.hidden)by('filter').focus();
+        }
+      };
     }
     progress();filter();
   }
+  function paint(target,set){
+    for(const [key,value] of Object.entries(set))target.style.setProperty('--'+key,value);
+  }
+  function theme(dark){
+    const root=document.documentElement;
+    root.classList.toggle('dark',dark);
+    paint(root,dark?api.palettes.dark:api.palettes.light);
+    root.style.setProperty('--line',dark?'#37465C':'#D8E1EB');
+    by('theme').setAttribute('aria-pressed',String(dark));
+  }
+  function preview(){
+    paint(by('specimen'),p.colors);
+    const state=by('buttonState').value,confirming=state==='danger';
+    by('editSample').hidden=confirming;by('confirmSample').hidden=!confirming;
+    by('specimen').setAttribute('aria-label',confirming?'Удаление снимка s-42. Фокус на отмене.':'Настройки проекта. Поле с фокусом, выбранная строка, сохранение и отмена.');
+    by('specimen').style.setProperty('--sampleFill',p.colors[state]);
+  }
   function pairs(){
     const holder=by('pairs');holder.replaceChildren();
-    for(const c of api.colors(p)){
-      const row=make('div',undefined,'rating');
-      const sample=make('span',c.name,'sample');
-      sample.style.color=c.fg;sample.style.backgroundColor=c.bg;
-      row.append(sample,make('strong',api.score(c.ratio)),make('span',c.ratio>=4.5?'Порог выполнен':'Ниже порога',c.ratio>=4.5?'good':'bad'));
+    const list=api.colors(p),below=list.filter(c=>!c.pass).length;
+    text('pairSummary',below?'Ниже порога — '+below+' из '+list.length:'Все пары в норме · '+list.length);
+    if(below)by('contrasts').open=true;
+    for(const c of list.sort((a,b)=>a.pass-b.pass)){
+      const row=make('div',undefined,'rating'),name=make('div',c.name);
+      name.append(make('small',c.fg+' / '+c.bg));
+      row.append(name,make('b',(c.pass?'✓ ':'Ниже порога · ')+api.score(c.ratio)+' / '+api.threshold(c.min),c.pass?'good':'bad'));
       holder.append(row);
     }
-    by('preset').value=Object.keys(api.palettes).find(name=>Object.keys(p.colors).every(k=>p.colors[k]===api.palettes[name][k]))||'custom';
+    by('preset').value=api.preset(p);
+    preview();
+  }
+  function invalid(){
+    return by('colors').querySelector('[data-draft=true]');
+  }
+  function verifyDraft(){
+    const field=invalid();
+    if(!field)return true;
+    go('palette');field.closest('details').open=true;field.onchange();field.focus();
+    return false;
   }
   function colors(){
-    by('colors').replaceChildren();
-    for(const [id,name] of Object.entries({bg:'Фон',...api.colorNames})){
-      const line=make('div',undefined,'colorLine'),l=make('label',name),hex=make('input'),pick=make('input');
-      hex.id='hex-'+id;hex.maxLength=7;hex.value=p.colors[id];hex.spellcheck=false;
-      pick.type='color';pick.value=p.colors[id];pick.setAttribute('aria-label','Выбрать цвет. '+name);
-      l.append(hex);line.append(l,pick);by('colors').append(line);
-      function set(v){
-        try{
-          p.colors[id]=api.hex(v);pick.value=p.colors[id];hex.value=p.colors[id];
-          changed();pairs();
-        }catch(err){
-          hex.value=p.colors[id];note(err.message+'. Сохранено предыдущее значение.',true);
+    const box=by('colors');box.replaceChildren();
+    text('invalidColors','');by('contrasts').open=false;
+    for(const [group,entries] of api.palette.groups){
+      const part=make('details');part.append(make('summary',group));box.append(part);
+      if(box.children.length===1)part.open=true;
+      for(const [id,name] of Object.entries(entries)){
+        const line=make('div',undefined,'colorLine'),l=make('label',name),hex=make('input'),pick=make('input');
+        const message=make('p',undefined,'colorError');
+        message.hidden=true;message.id='error-'+id;
+        hex.id='hex-'+id;hex.value=p.colors[id];hex.spellcheck=false;hex.autocomplete='off';
+        hex.setAttribute('aria-describedby','hexHint '+message.id);
+        pick.type='color';pick.value=p.colors[id];pick.setAttribute('aria-label','Выбрать цвет. '+name);
+        l.append(hex);line.append(l,pick);part.append(line,message);
+        function set(v,finished){
+          let value;
+          try{value=api.hex(v.trim())}
+          catch(e){
+            changed();hex.dataset.draft='true';
+            if(finished){
+              hex.setAttribute('aria-invalid','true');
+              message.textContent='Нужен цвет вида #123ABC. ';
+              const undo=make('button','Вернуть '+p.colors[id],'link');
+              undo.onclick=()=>{set(p.colors[id],true);hex.focus()};
+              message.append(undo);message.hidden=false;
+              text('invalidColors','В образце остался последний верный цвет. Исправьте ввод перед сохранением.');
+            }
+            return;
+          }
+          delete hex.dataset.draft;
+          hex.removeAttribute('aria-invalid');message.hidden=true;message.textContent='';
+          if(!invalid())text('invalidColors','');
+          if(finished)hex.value=value;
+          pick.value=value;
+          if(p.colors[id]!==value){p.colors[id]=value;changed();pairs()}
         }
+        hex.oninput=()=>set(hex.value,false);
+        hex.onchange=()=>set(hex.value,true);
+        pick.oninput=()=>set(pick.value,true);
       }
-      hex.onchange=()=>set(hex.value.trim());
-      pick.oninput=()=>set(pick.value);
     }
     pairs();
+  }
+  function modeHint(){
+    text('modeHint',{design:'План экрана без изменения кода.',audit:'Замечания и исправления без изменения кода.',build:'Агенту понадобится доступ к коду проекта.',test:'Задания для участников и критерии приёмки.'}[p.mode]);
   }
   function output(){
     const prompt=by('format').value==='prompt';
     by('agentLabel').hidden=!prompt;
+    by('download').hidden=prompt;
+    by('saveText').hidden=!prompt;
+    text('copyText',prompt?'Скопировать задание':'Скопировать отчёт');
     by('result').value=api.documentText(p,prompt);
-    text('explain',prompt?(p.client==='plain'?'Этот вариант не требует подключения скилла.':'Первая строка вызывает установленный скилл. Если он недоступен, выберите «Обычный текст».')+' Перед отправкой проверьте содержание и приложите макет или код при необходимости.':'Отчёт включает структуру, цветовые пары и ручные отметки. Его можно отправить на ревью.');
+    text('explain',prompt?(p.client==='plain'?'Можно использовать без скилла.':'Без установленного скилла выберите «Обычный текст».')+' Перед отправкой проверьте данные.':'Отчёт содержит цвета, сценарий и ваши наблюдения.');
   }
   function go(key){
+    if(key==='output'&&!verifyDraft())return false;
     tab=key;note('');
     for(const btn of all('[data-tab]')){
       const selected=btn.dataset.tab===tab;
@@ -121,7 +193,7 @@
     }
     if(tab==='output')output();
     if(tab==='audit')filter();
-    window.scrollTo(0,0);
+    window.scrollTo(0,0);return true;
   }
   function render(){
     for(const b of all('[data-domain]'))b.setAttribute('aria-pressed',String(b.dataset.domain===current().kind));
@@ -130,13 +202,13 @@
     options(by('scenario'),Object.fromEntries(choices),p.scenario);
     options(by('mode'),labels(api.modes),p.mode);options(by('platform'),labels(api.platforms),p.platform);
     for(const id of ['client','client2'])options(by(id),names,p.client);
-    for(const id of ['title','goal','context']) by(id).value=p[id];
-    by('title').placeholder=current().title;by('goal').placeholder=current().goal;
+    for(const id of ['title','goal','context'])by(id).value=p[id].trim()?p[id]:(current()[id]||'');
+    modeHint();
     by('steps').replaceChildren();
     current().states.forEach((label,i)=>{
       const b=make('button',label);b.onclick=()=>showStep(i);by('steps').append(b);
     });
-    by('filter').value='all';showStep(0);plan();items();colors();
+    by('filter').value='all';showStep(0);plan();items();
   }
   function changeRoute(k,v){
     if(p[k]===v)return;
@@ -145,26 +217,40 @@
     }
     p[k]=v;p.reviews={};changed();render();
   }
+  options(by('preset'),{...api.palette.titles,custom:'Свои цвета'},'light');
+  by('preset').querySelector('[value=custom]').disabled=true;
+  by('buttonState').onchange=preview;
+  by('theme').onclick=()=>theme(!document.documentElement.classList.contains('dark'));
   for(const b of all('[data-tab]'))b.onclick=()=>go(b.dataset.tab);
-  for(const b of all('[data-go]'))b.onclick=()=>{by('format').value=b.id==='toReport'?'md':'prompt';go(b.dataset.go);by('format').focus()};
+  for(const b of all('[data-go]'))b.onclick=()=>{by('format').value=b.id==='toReport'||b.dataset.format==='md'?'md':'prompt';if(go(b.dataset.go))by('format').focus()};
   for(const b of all('[data-domain]'))b.onclick=()=>{
     if(b.dataset.domain!==current().kind)changeRoute('scenario',b.dataset.domain==='admin'?'bulk':'input');
   };
-  for(const id of ['title','goal','context'])by(id).oninput=()=>{p[id]=by(id).value;changed();plan()};
+  for(const id of ['title','goal','context']){
+    by(id).oninput=()=>{p[id]=by(id).value;changed();plan()};
+    if(id!=='context')by(id).onblur=()=>{
+      if(!p[id].trim())by(id).value=current()[id];
+    };
+  }
   for(const id of ['scenario','platform'])by(id).onchange=()=>changeRoute(id,by(id).value);
-  by('mode').onchange=()=>{p.mode=by('mode').value;changed()};
+  by('mode').onchange=()=>{p.mode=by('mode').value;modeHint();changed()};
   for(const id of ['client','client2'])by(id).onchange=()=>{
     p.client=by(id).value;by('client').value=by('client2').value=p.client;changed();if(tab==='output')output();
   };
-  by('format').onchange=output;by('filter').onchange=filter;
+  by('format').onchange=output;by('filter').onchange=()=>filter();
   by('all').onclick=()=>{by('filter').value='all';filter();by('filter').focus()};
   by('preset').onchange=()=>{
     const colorset=api.palettes[by('preset').value];
-    if(colorset){p.colors={...colorset};changed();colors()}
+    if(colorset){
+      if((invalid()||api.preset(p)==='custom')&&!confirm('Заменить свои цвета выбранной палитрой?')){
+        by('preset').value=api.preset(p);return;
+      }
+      p.colors={...colorset};changed();colors();
+    }
   };
   by('reset').onclick=()=>{
     if(dirty && !confirm('Открыть чистый проект? Несохранённые изменения будут потеряны.'))return;
-    p=api.fresh();changed(false);render();go('plan');by('title').focus();
+    p=api.fresh();changed(false);render();colors();by('walk').open=false;go('plan');by('title').focus();
   };
   function download(value,ext,type){
     const a=make('a');
@@ -173,23 +259,26 @@
     document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
   }
   by('save').onclick=()=>{
+    if(!verifyDraft())return;
     download(JSON.stringify(api.validate(p),null,2),'json','application/json');
     changed(false);note('Запрошено сохранение JSON. Убедитесь, что файл появился в загрузках.');
   };
   by('download').onclick=()=>download(api.documentText(p),'md','text/markdown');
-  by('saveText').onclick=()=>download(by('result').value,by('format').value==='md'?'md':'txt','text/plain');
+  by('saveText').onclick=()=>download(by('result').value,'txt','text/plain');
   by('open').onclick=()=>by('file').click();
   by('file').onchange=async()=>{
     const file=by('file').files[0];by('file').value='';if(!file)return;
     try{
       if(file.size>200000)throw Error('Слишком большой файл');
-      const next=api.validate(JSON.parse(await file.text()));
+      const source=JSON.parse(await file.text());
+      const next=api.validate(source);
       if(dirty && !confirm('Заменить проект в этой вкладке данными из файла?'))return;
-      p=next;changed(false);render();go('plan');
-      note('Проект загружен. Проверьте текст и наблюдения перед передачей агенту.');
-    }catch(e){note('Не удалось прочитать проект. Проверьте формат JSON версии 1 и размер до 200 КБ.',true)}
+      p=next;changed(false);render();colors();by('walk').open=false;go('plan');
+      note(source.version===1?'Проект версии 1 открыт. Новые цвета подобраны по фону. При сохранении будет создан JSON версии 2.':'Проект открыт.');
+    }catch(e){note('Не удалось прочитать проект. Проверьте формат JSON версии 1 или 2 и размер до 200 КБ.',true)}
   };
   async function copy(prompt){
+    if(!verifyDraft())return;
     const value=api.documentText(p,prompt);
     try{await navigator.clipboard.writeText(value);note('Текст скопирован.')}
     catch(e){
@@ -200,5 +289,6 @@
   by('copy').onclick=()=>copy(true);
   by('copyText').onclick=()=>copy(by('format').value==='prompt');
   window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
-  render();
+  theme(window.matchMedia?.('(prefers-color-scheme: dark)').matches||false);
+  render();colors();
 })();

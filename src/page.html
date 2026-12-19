@@ -10,89 +10,111 @@
 <body>
 <header>
   <div class="wrap top">
-    <div class="brand"><svg viewBox="0 0 40 40" width="39" height="39" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#72e0c3"/><path d="M10 10H30V30H10Z M10 16H30 M17 16V30" fill="none" stroke="#112d38" stroke-width="2.5"/><path d="M21 23.5l2 2 4-5" stroke="#112d38" fill="none" stroke-width="2"/></svg> Инженерный UI</div>
-    <span class="offline">Локальный режим</span>
-    <div class="tools"><button id="open">Открыть JSON</button><input hidden id="file" type="file" accept="application/json,.json">
-    <button id="save">Сохранить JSON</button><button class="mint" id="download">Скачать .md</button></div>
+    <div class="brand"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><rect width="36" height="36" rx="8" fill="var(--primary)"/><path d="M8 9H28V27H8Z M8 15H28 M15 15V27 M19 21l2 2 4-5" stroke="var(--onPrimary)" stroke-width="2" fill="none"/></svg>Инженерный UI</div>
+    <div class="tools">
+      <button id="open">Открыть проект</button><input hidden id="file" type="file" accept="application/json,.json">
+      <button id="save">Сохранить проект</button>
+      <button id="theme" aria-pressed="false">Тёмная тема</button>
+    </div>
   </div>
+  <nav class="wrap" aria-label="Разделы">
+    <button data-tab="plan" aria-current="page">Проект</button>
+    <button data-tab="audit">Проверки <span class="badge" id="navCount"></span></button>
+    <button data-tab="palette">Цвета</button>
+    <button data-tab="output">Задание и отчёт</button>
+  </nav>
 </header>
-<div class="strip"><nav class="wrap" aria-label="Разделы">
-  <button data-tab="plan" aria-current="page">Проект</button>
-  <button data-tab="audit">Проверки <span class="badge" id="navCount"></span></button>
-  <button data-tab="palette">Контраст</button>
-  <button data-tab="output">Задание и отчёт</button>
-</nav></div>
 <main class="wrap">
-  <div id="notice" role="status" aria-live="polite"></div>
+  <div id="notice" role="status"></div>
   <section id="plan">
-    <div class="heading"><div><h1>Соберите задание для интерфейса</h1><p>Выберите сценарий и добавьте контекст. Готовый текст можно передать AI-агенту.</p></div><button id="reset">Новый проект</button></div>
     <div class="split">
       <div class="card params">
-        <h2>Параметры проекта</h2>
-        <fieldset><legend>Рабочее место</legend><div class="segment"><button data-domain="admin" aria-pressed="true">Администрирование</button><button data-domain="calc" aria-pressed="false">Расчёты</button></div></fieldset>
-        <label>Сценарий<select id="scenario"></select></label>
+        <div class="heading"><h1>Рабочий экран</h1><button class="link" id="reset">Новый проект</button></div>
+        <fieldset><legend class="sr">Рабочее место</legend><div class="segment"><button data-domain="admin" aria-pressed="true">Администрирование</button><button data-domain="calc" aria-pressed="false">Расчёты</button></div></fieldset>
+        <div class="duo"><label>Сценарий<select id="scenario"></select></label><label>Платформа<select id="platform"></select></label></div>
         <label>Название проекта<input id="title" maxlength="120" autocomplete="off"></label>
-        <div class="duo"><label>Режим<select id="mode"></select></label><label>Платформа<select id="platform"></select></label></div>
-        <label>Задача пользователя<textarea rows="3" id="goal" maxlength="800"></textarea></label>
-        <label>Материалы и ограничения<textarea id="context" rows="3" maxlength="2500" placeholder="Например, роль оператора, путь к макету, платформа, действующие компоненты"></textarea></label>
-        <p class="hint">Не вставляйте пароли, токены и персональные данные.</p>
+        <label>Задача пользователя<textarea rows="2" id="goal" maxlength="800"></textarea></label>
+        <label>Материалы и ограничения <span class="optional">по желанию</span><textarea id="context" rows="2" maxlength="2500" aria-describedby="privacy"></textarea></label>
+        <p id="privacy" class="hint">Не указывайте пароли, токены и личные данные.</p>
       </div>
       <div class="right">
-        <div class="card">
-          <p class="eyebrow">Предлагаемая структура</p>
-          <h2 class="big" id="currentTitle"></h2>
-          <p id="currentGoal"></p>
-          <div class="diagram" aria-label="Схема основных зон">
-            <div><b>01 · Контекст</b><span id="zone0"></span></div>
-            <div><b>02 · Рабочая область</b><span id="zone1"></span></div>
-            <div><b>03 · Детали</b><span id="zone2"></span></div>
-            <div><b>04 · Контроль</b><span id="zone3"></span></div>
-          </div>
-          <div class="warning"><strong>Главный риск</strong><div id="risk"></div></div>
-          <h3>Учебный пример <small id="position"></small></h3>
-          <div id="steps" aria-label="Шаги учебного сценария"></div>
-          <p class="event" id="event" aria-live="polite"></p>
-          <p class="hint" id="remedy"></p>
-        </div>
         <div class="card handoff">
-          <div class="row"><label>Клиент<select id="client"></select></label><button class="primary" id="copy">Скопировать задание</button></div>
-          <button class="link" data-go="output">Просмотреть текст задания →</button>
+          <h2>Задание для ИИ</h2>
+          <div class="duo"><label>Режим<select id="mode" aria-describedby="modeHint"></select></label><label>Клиент<select id="client"></select></label></div>
+          <p class="hint" id="modeHint"></p>
+          <div class="row"><button class="primary" id="copy">Скопировать задание</button><button class="link" data-go="output">Просмотреть</button></div>
+        </div>
+        <div class="card">
+          <h2>Пример для сценария</h2>
+          <dl class="sampleText">
+            <div><dt>На экране</dt><dd id="fieldExample"></dd></div>
+            <div><dt>Кнопка</dt><dd id="actionExample"></dd></div>
+          </dl>
+          <p id="exampleHint"></p>
+          <details id="walk"><summary>Учебный сценарий <span id="position"></span></summary>
+            <div id="steps" role="group" aria-label="Шаги учебного сценария"></div>
+            <p class="event" id="event" role="status"></p><p class="hint" id="remedy"></p>
+          </details>
+          <details><summary>Структура экрана</summary>
+            <p class="warning" id="risk"></p>
+            <dl class="sampleText">
+              <div><dt>Контекст</dt><dd id="zone0"></dd></div><div><dt>Работа</dt><dd id="zone1"></dd></div>
+              <div><dt>Детали</dt><dd id="zone2"></dd></div><div><dt>Контроль</dt><dd id="zone3"></dd></div>
+            </dl>
+          </details>
         </div>
       </div>
     </div>
   </section>
   <section id="audit" hidden>
-    <div class="heading"><div><h1>Проверка сценария</h1><p id="auditTitle"></p></div><button class="primary" data-go="output" id="toReport">Открыть отчёт</button></div>
-    <div class="card reviewBar"><div><b id="progress"></b><p class="hint" id="progressText" aria-live="polite"></p></div><label>Фильтр<select id="filter"><option value="all">Все пункты</option><option value="P0">Критические риски</option><option value="unknown">Не проверено</option><option value="fail">Проблемы</option></select></label></div>
-    <p>Отметьте фактический исход и укажите, на чём основан вывод. P0 — риск опасной ошибки, P1 — существенный барьер, P2 — лишняя нагрузка.</p>
+    <div class="heading"><div><h1>Проверки</h1><p id="auditTitle"></p></div><button class="primary" data-go="output" id="toReport">Открыть отчёт</button></div>
+    <div class="reviewBar"><div><b id="progress"></b><p class="hint" id="progressText" role="status"></p></div><label>Фильтр<select id="filter"><option value="all">Все пункты</option><option value="P0">Критические риски</option><option value="unknown">Не проверено</option><option value="fail">Проблемы</option></select></label></div>
     <div id="items"></div>
-    <p id="empty" hidden>Нет пунктов с таким фильтром. <button class="link" id="all">Показать все</button></p>
+    <p id="empty" hidden>Нет таких пунктов. <button class="link" id="all">Показать все</button></p>
+    <p class="hint">P0 — опасная ошибка, P1 — существенный барьер, P2 — лишняя нагрузка.</p>
   </section>
   <section id="palette" hidden>
-    <div class="heading"><div><h1>Контраст статусов</h1><p>Обычный текст на непрозрачном фоне. Сравнение с 4,5:1 выполняется до округления.</p></div></div>
-    <div class="split">
+    <div class="heading"><div><h1>Цвета проекта</h1><p>Палитра меняет образец и отчёт. Тема конструктора выбирается отдельно.</p></div><button class="link" data-go="output" data-format="md">Открыть отчёт</button></div>
+    <div class="split paletteGrid">
       <div class="card">
-        <h2>Текст и фон</h2>
-        <label>Исходная палитра<select id="preset"><option value="light">Светлая</option><option value="dark">Тёмная</option><option value="example">Пример из UI UX Pro Max</option><option disabled value="custom">Свои цвета</option></select></label>
+        <label for="preset">Палитра</label><select id="preset"></select>
+        <p id="hexHint" class="hint">Формат #RRGGBB</p>
         <div id="colors"></div>
-        <p class="hint">Укажите цвет в формате #RRGGBB. В проекте сохраняется одна палитра.</p>
       </div>
-      <div class="card"><h2>Проверка цветовых пар</h2><div id="pairs" aria-live="polite"></div>
-      <p>Оценка относится к выбранным цветам. Для реального экрана измерьте фон и текст также при наведении, выборе и фокусе.</p>
-      <p class="hint">Согласно WCAG 2.2, 1.4.3 для обычного текста уровня AA. Это один из критериев доступности. Добавляйте подпись состояния независимо от цвета.</p>
-      <button class="link" data-go="output">К документу с результатами →</button></div>
+      <div class="card">
+        <div class="heading"><h2>Образец окна</h2><label class="compact">Состояние<select id="buttonState"><option value="primary">Основная кнопка</option><option value="hover">Наведение</option><option value="pressed">Нажатие</option><option value="danger">Удаление</option></select></label></div>
+        <p id="invalidColors" class="errorText" role="status"></p>
+        <div id="specimen" role="img" aria-label="Образец окна. Поле с фокусом, выбранная строка, кнопки и статусы.">
+          <b>Рабочий стол</b>
+          <div class="window">
+            <div id="editSample"><h3>Настройки проекта</h3>
+            <div class="caption">Название</div><div class="sampleField">lab-a</div>
+            <div class="selection"><b>✓</b> Уведомлять об отказах</div>
+            <div class="samples"><span class="mainSample">Сохранить</span><span>Отмена</span></div></div>
+            <div id="confirmSample" hidden>
+              <h3>Удалить снимок s-42?</h3>
+              <p>Проект lab-a. Восстановить снимок после удаления нельзя.</p>
+              <div class="samples"><span class="safeSample">Отмена</span><span class="dangerSample">Удалить снимок</span></div>
+            </div>
+            <div class="statuses"><b>Норма</b><b>Предупреждение</b><b>Ошибка</b></div>
+          </div>
+        </div>
+        <details id="contrasts"><summary id="pairSummary"></summary><div id="pairs"></div></details>
+        <p class="hint">Обычный текст от 4,5:1. Значимые границы и метки от 3:1. Сравнение до округления по WCAG 2.2 AA.</p>
+      </div>
     </div>
   </section>
   <section id="output" hidden>
-    <div class="heading"><div><h1>Задание и отчёт</h1><p>Скопируйте задание в чат или сохраните отчёт вместе с проектом.</p></div></div>
     <div class="card">
-      <div class="outputOpts"><label>Документ<select id="format"><option value="prompt">Задание для агента</option><option value="md">Отчёт Markdown</option></select></label><label id="agentLabel">Клиент<select id="client2"></select></label><button class="primary" id="copyText">Скопировать текст</button><button id="saveText">Скачать текст</button></div>
+      <h1>Задание и отчёт</h1>
+      <div class="outputOpts"><label>Документ<select id="format"><option value="prompt">Задание для ИИ</option><option value="md">Отчёт Markdown</option></select></label><label id="agentLabel">Клиент<select id="client2"></select></label><button class="primary" id="copyText">Скопировать текст</button><button id="saveText">Скачать задание .txt</button><button id="download" hidden>Скачать отчёт .md</button></div>
       <p class="hint" id="explain"></p>
       <textarea id="result" readonly aria-label="Сформированный текст" spellcheck="false" rows="26"></textarea>
     </div>
   </section>
 </main>
-<footer class="wrap"><span>Инженерный UI · 1.0</span><span id="dirty">Данные хранятся только в открытой вкладке. Для продолжения сохраните JSON.</span></footer>
+<footer class="wrap"><span>Инженерный UI · 2.0 · Локально</span><span id="dirty">Чтобы продолжить позже, сохраните проект в JSON.</span></footer>
+<script>/* palette */</script>
 <script>/* catalog */</script>
 <script>/* engine */</script>
 <script>/* view */</script>

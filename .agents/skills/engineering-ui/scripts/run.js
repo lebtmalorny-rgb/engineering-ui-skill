@@ -3,10 +3,17 @@
 const fs=require('node:fs');
 const api=require('./engine.js');
 function run([cmd,arg,extra,...tail]){
-  const help='node run.js list | spec SCENARIO [TITLE] | report PROJECT.json | prompt PROJECT.json [codex|opencode|claude|plain] | contrast "#RRGGBB" "#RRGGBB"';
+  const help='node run.js list | palette light|dark|teal|example | spec SCENARIO [TITLE] | report PROJECT.json | prompt PROJECT.json [codex|opencode|claude|plain] | contrast "#RRGGBB" "#RRGGBB"';
   if(!cmd||cmd==='--help')return help;
   if(tail.length)throw Error(help);
   if(cmd==='list' && !arg)return Object.entries(api.profiles).map(([key,v])=>key+' · '+v.label).join('\n');
+  if(cmd==='palette' && arg && !extra){
+    if(!Object.keys(api.palettes).includes(arg))throw Error(help);
+    const colors=api.palettes[arg],pairs=api.colors({colors});
+    if(pairs.some(c=>!c.pass))process.exitCode=1;
+    return [api.palette.titles[arg],...Object.entries(colors).map(([k,v])=>api.palette.names[k]+' '+v),'',
+      ...pairs.map(c=>[c.name,c.fg,c.bg,api.score(c.ratio),api.threshold(c.min),c.pass?'Порог достигнут':'Ниже порога'].join(' · '))].join('\n');
+  }
   if(cmd==='spec' && arg)return api.documentText({...api.fresh(arg),title:extra||''});
   if((cmd==='report'||cmd==='prompt') && arg && (cmd==='prompt'||!extra)){
     const stat=fs.statSync(arg);

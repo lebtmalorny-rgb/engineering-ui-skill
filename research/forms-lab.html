@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Две версии одной формы · Эргономика интерфейсов</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142d40;--dim:#475e6d;--teal:#006650;--line:#cedadf;--red:#9d3423;color-scheme:light}
+body{margin:0;background:#f3f6f6;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main{max-width:73rem;margin:auto;padding:clamp(16px,4vw,48px) clamp(14px,3vw,32px)}
+h1,h2,h3,p{margin:0} h1,h2,h3{line-height:1.2;letter-spacing:-.025em}h1{font-size:clamp(1.65rem,4vw,2.6rem)}h2{font-size:1.03rem}h3{font-size:1.37rem}
+p{margin-top:.7rem}header>p,small,.aside{color:var(--dim)}
+header>p{margin-top:.55rem}
+button,input{font:inherit;color:inherit}
+button,summary,.accent{cursor:pointer}
+button{background:white;border:1px solid #748c99;border-radius:7px;min-height:44px;padding:.55rem 1rem;font-size:.94rem;line-height:1.35;font-weight:600;max-width:100%}
+button:hover,summary:hover{background:#edf5f4}
+:focus-visible{outline:3px solid #155ec1;outline-offset:3px}
+.toolbar,.topics,.actions,article>header,.accent{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+.toolbar{margin:1.65rem 0 1.3rem;gap:.85rem}
+.topics{gap:4px;background:#dde6ea;border-radius:9px;padding:4px}
+.topics button{border:0;min-height:40px;background:transparent}
+.topics button[aria-pressed=true]{background:#18374b;color:white}
+.accent{margin-left:auto;gap:.5rem;min-height:40px;font-size:.94rem}
+.accent input{accent-color:var(--teal);width:19px;height:19px;margin:0}
+#reset{background:transparent;color:var(--teal);border:0;text-decoration:underline;text-underline-offset:4px;padding:.45rem}
+.scenes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
+article{border-radius:12px;border:1px solid var(--line);background:white;min-width:0;box-shadow:0 3px 7px #18384b06}
+article>header{padding:1rem clamp(1rem,2vw,1.65rem);border-bottom:1px solid var(--line);justify-content:space-between}
+.badge{display:inline-block;margin-right:.6rem;background:#e8f1f1;border-radius:5px;text-align:center;min-width:1.7rem;line-height:1.7rem;color:#19554e;font-size:.88rem}
+.panel{padding:clamp(1rem,2vw,1.65rem)}
+.scope,.result{font-weight:650;font-size:1.08rem}
+.risk,.result,.error{padding:.7rem .9rem;background:#fff3e5;color:#773709;border-left:3px solid #b55a15;margin-top:1rem}
+.result{background:#e7f5ef;color:#06543f;border-color:#08775c}
+.result.stale,.error{color:#8c2419;background:#fff2ef;border-color:#a73426}
+summary{min-height:40px;display:list-item;padding:.5rem 0;color:var(--teal);font-weight:600}
+details{margin-top:.6rem}
+ul{margin:.1rem 0;padding-left:1.35rem}li{margin:.3rem 0}
+.actions{margin-top:1.3rem;align-items:stretch}
+.highlight .primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.highlight .primary.stop{background:var(--red);border-color:var(--red)}
+.highlight .primary:hover{filter:brightness(.87)}
+.field{margin-top:.95rem}
+.field label{display:block;font-weight:620}
+.field input{padding:.55rem .75rem;border:1px solid #738794;border-radius:6px;width:100%;display:block;margin:.35rem 0;min-height:44px;max-width:16rem}
+.field small{display:block;font-size:.93rem}
+input[aria-invalid=true]{border:2px solid var(--red)}
+.error{margin:.35rem 0;font-size:.94rem}
+.aside{margin-top:1.1rem;font-size:.94rem}
+.aside p{max-width:80ch}
+.aside summary{width:fit-content}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+[hidden]{display:none!important}
+@media(max-width:850px){.scenes{grid-template-columns:1fr}.accent{margin-left:0}.toolbar{margin-top:1rem}.topics{width:100%}.topics button{flex:auto}main{max-width:42rem}}
+@media(max-width:390px){.toolbar{gap:.25rem}.topics button{padding:.4rem}.actions button{width:100%}.accent{font-size:.88rem}}
+@media print{body{background:white}.toolbar{display:none}.scenes{display:block}article{break-inside:avoid;margin-top:1rem}}
+</style>
+<main>
+<header>
+<h1>Две версии одной формы</h1>
+<p>Учебная модель. Изменения видны в обеих версиях. Команды на сервер не отправляются.</p>
+</header>
+<div class="toolbar">
+<div class="topics" role="group" aria-label="Пример">
+<button id="admin" aria-pressed="true">Остановка ВМ</button>
+<button id="calc" aria-pressed="false">Объём цилиндра</button>
+</div>
+<label class="accent"><input type="checkbox" id="accent" checked>Выделить основную кнопку</label>
+<button id="reset">Начать заново</button>
+</div>
+<noscript>Для сравнения включите JavaScript. Описание примеров есть в пятой главе исследования.</noscript>
+<div id="scenes" class="scenes highlight">
+<article aria-labelledby="a-heading">
+<header><h2 id="a-heading"><span class="badge">А</span>Подробно</h2><small id="a-count"></small></header>
+<div id="a" class="panel"></div>
+</article>
+<article aria-labelledby="b-heading">
+<header><h2 id="b-heading"><span class="badge">Б</span>Кратко</h2><small id="b-count"></small></header>
+<div id="b" class="panel"></div>
+</article>
+</div>
+<div id="live" class="sr" role="status"></div>
+<div class="aside">
+<details><summary>Что сравнить</summary>
+<p id="task"></p>
+<p>Снимите и верните выделение кнопки. Формулировки останутся прежними. Сравнивайте, какое действие вы заметили первым и что ожидаете после нажатия.</p>
+<p>Считаются фрагменты текста с буквами или цифрами, разделённые пробелами. Учитываются подписи, сообщения, кнопки и открытые подробности внутри каждой формы. Ввод в полях и заголовки вариантов исключены. Число слов помогает найти повторы. Оно не измеряет удобство.</p>
+<p>Для испытания с людьми покажите по одной версии за раз. Совместный показ подсказывает ответ.</p>
+</details>
+</div>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const sides=['a','b'];
+let topic='admin',state='plan',saved=null;
+const copy=(id,long,brief)=>id==='a'?long:brief;
+function count(id){
+  const doc=el(id).cloneNode(true);
+  for(const h of doc.querySelectorAll('[hidden],details:not([open]) > :not(summary)'))h.remove();
+  const tokens=Array.from(doc.querySelectorAll('h3,p,li,summary,label,button,small')).flatMap(n=>n.textContent.trim().split(/\s+/));
+  const n=tokens.filter(t=>/[\p{L}\p{N}]/u.test(t)).length;
+  el(id+'-count').textContent=n+' '+(n%100>10&&n%100<15?'слов':n%10===1?'слово':[2,3,4].includes(n%10)?'слова':'слов');
+}
+function counts(){sides.forEach(count)}
+function stopScreen(id){
+  const t=(long,brief)=>copy(id,long,brief);
+  let contents;
+  if(state==='plan'){
+    contents='<h3 tabindex="-1">'+t('Подтверждение операции остановки виртуальных машин','Остановка ВМ')+'</h3>'+
+      '<p class="scope">Тестовая среда · lab-a</p>'+
+      '<p>'+t('Вы выбрали 12 виртуальных машин в этом проекте. После проверки доступности операции остановить можно 10 машин. Ещё 2 машины исключены из операции.','Выбрано 12 ВМ. К остановке 10, исключены 2.')+'</p>'+
+      '<p class="risk">'+t('Обратите внимание, что после остановки виртуальных машин запущенные на них сервисы будут недоступны до повторного запуска этих машин.','Сервисы будут недоступны до запуска ВМ.')+'</p>'+
+      '<details><summary>'+t('Просмотреть список машин и причины исключения','Состав и причины исключений')+'</summary><ul>'+
+      '<li>К остановке — vm-01, vm-02, vm-03, vm-04, vm-05, vm-06, vm-07, vm-08, vm-09, vm-10.</li>'+
+      '<li>vm-11 уже остановлена.</li><li>vm-12 защищена от остановки.</li></ul></details>'+
+      '<div class="actions"><button class="primary stop" data-next="partial">'+t('Подтвердить остановку 10 виртуальных машин','Остановить 10 ВМ')+'</button><button data-next="cancel">Отмена</button></div>';
+  }else if(state==='cancel'){
+    contents='<h3 tabindex="-1">Остановка отменена</h3><p>Команда не отправлена. В проекте lab-a выбрано 12 ВМ.</p><div class="actions"><button class="primary" data-next="plan">Вернуться к проверке</button></div>';
+  }else{
+    const pending=state==='partial';
+    contents='<h3 tabindex="-1">'+(pending?t('Получена часть результатов выполнения задания','Есть неизвестный результат'):'Сверка завершена')+'</h3>'+
+      '<p class="scope">Тестовая среда · lab-a · OP-47</p>'+
+      '<p>'+t('Из 12 выбранных машин 2 были исключены до отправки. Задание принято для оставшихся 10 машин. Подтверждена остановка '+(pending?'8':'9')+' машин. Для vm-09 получен отказ из-за отсутствия прав.','12 выбрано · 2 исключены · 10 в задании. Остановлено '+(pending?'8':'9')+'. Отказ по vm-09, нет прав.')+'</p>'+
+      (pending?'<p class="risk">'+t('Ответ по машине vm-10 не получен. Для уточнения её состояния выполните проверку по номеру задания. Команда остановки повторно отправлена не будет.','По vm-10 нет ответа. Проверка не повторит остановку.')+'</p>':
+      '<p class="result">vm-10 остановлена. Повторной команды не было.</p>')+
+      '<div class="actions">'+(pending?'<button class="primary" data-next="checked">'+t('Проверить состояние машины vm-10 по заданию','Проверить vm-10')+'</button>':'<button class="primary" data-next="plan">К началу примера</button>')+'</div>';
+  }
+  const panel=el(id);
+  panel.innerHTML=contents;
+  for(const btn of panel.querySelectorAll('[data-next]')){
+    btn.onclick=()=>{state=btn.dataset.next;draw();panel.querySelector('h3').focus()};
+  }
+  const more=panel.querySelector('details');
+  if(more)more.ontoggle=()=>{
+    const peer=el(id==='a'?'b':'a').querySelector('details');
+    if(peer && peer.open!==more.open)peer.open=more.open;
+    counts();
+  };
+}
+const fields=[
+  {key:'d',title:'Внутренний диаметр, мм',start:'100',min:1,max:1000,range:'1–1000 мм'},
+  {key:'l',title:'Длина, м',start:'2',min:0.1,max:100,range:'0,1–100 м'}
+];
+function clearError(id,f){
+  el(id+f.key).removeAttribute('aria-invalid');
+  el(id+f.key+'error').hidden=true;
+  el(id+f.key+'error').textContent='';
+}
+function displayResult(){
+  for(const id of sides){
+    const box=el(id+'result');
+    box.hidden=!saved;
+    if(!saved)continue;
+    const stale=fields.some((f,i)=>el(id+f.key).value.trim()!==saved.inputs[i]);
+    box.classList.toggle('stale',stale);
+    box.textContent=(stale?'Прежний результат · ':'Объём · ')+saved.value+' л'+(stale?'. Входные данные изменились.':'');
+    el(id+'submit').textContent=stale?'Пересчитать объём':copy(id,'Выполнить расчёт объёма цилиндра','Рассчитать объём');
+  }
+  counts();
+}
+function calculate(id){
+  const raw=fields.map(f=>el(id+f.key).value.trim());
+  let first=null;
+  const numbers=fields.map((f,i)=>{
+    const v=raw[i],number=Number(v.replace(',','.'));
+    let error='';
+    if(!v)error='Введите значение в диапазоне '+f.range+'.';
+    else if(!/^\d+(?:[.,]\d{1,3})?$/.test(v))error='Введите число, например '+(i===0?'100,5':'2,5')+'. Единицу вводить не нужно.';
+    else if(number<f.min||number>f.max)error='Допустимый диапазон — '+f.range+'.';
+    for(const side of sides){
+      clearError(side,f);
+      if(error){
+        const box=el(side+f.key+'error');
+        box.hidden=false;
+        box.textContent=copy(side,'Введённое значение не подходит для расчёта. '+error,error);
+        el(side+f.key).setAttribute('aria-invalid','true');
+      }
+    }
+    if(error&&!first)first=el(id+f.key);
+    return number;
+  });
+  if(first){counts();first.focus();return}
+  const litres=Math.PI*numbers[0]**2*numbers[1]/4000;
+  saved={inputs:raw,value:litres.toLocaleString('ru-RU',{minimumFractionDigits:3,maximumFractionDigits:6})};
+  displayResult();
+  el('live').textContent=el(id+'result').textContent;
+}
+function cylinder(id){
+  const t=(long,brief)=>copy(id,long,brief);
+  const panel=el(id);
+  panel.innerHTML='<h3>'+t('Форма для расчёта внутреннего объёма цилиндра','Объём цилиндра')+'</h3>'+
+    '<p>'+t('Укажите размеры цилиндра в полях ниже. Для отделения дробной части можно использовать запятую или точку. Укажите не более трёх знаков после разделителя.','Дробная часть — до трёх знаков. Разделитель — запятая или точка.')+'</p>'+
+    fields.map(f=>{
+      const k=id+f.key;
+      return '<div class="field"><label for="'+k+'">'+f.title+'</label><input id="'+k+'" value="'+f.start+'" inputmode="decimal" autocomplete="off" aria-describedby="'+k+'hint '+k+'error"><small id="'+k+'hint">'+t('Введите значение в пределах диапазона '+f.range+'.',f.range)+'</small><p class="error" id="'+k+'error" hidden></p></div>';
+    }).join('')+
+    '<p id="'+id+'result" class="result" hidden></p>'+
+    '<div class="actions"><button class="primary" id="'+id+'submit">'+t('Выполнить расчёт объёма цилиндра','Рассчитать объём')+'</button><button id="'+id+'restore">'+t('Вернуть исходные значения','Вернуть исходные размеры')+'</button></div>';
+  for(const f of fields){
+    const input=el(id+f.key);
+    input.oninput=()=>{
+      for(const peer of sides){
+        if(id!==peer)el(peer+f.key).value=input.value;
+        clearError(peer,f);
+      }
+      el('live').textContent='';
+      displayResult();
+    };
+    input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();calculate(id)}};
+  }
+  el(id+'submit').onclick=()=>calculate(id);
+  el(id+'restore').onclick=()=>{reset();el(id+'d').focus()};
+}
+function draw(){
+  sides.forEach(topic==='admin'?stopScreen:cylinder);
+  el('task').textContent=topic==='admin'?'Сколько машин затронет команда? Какие останутся без изменений? После обрыва связи выясните состояние vm-10 без повторной остановки.':'Вычислите объём. Смените диаметр на 101 мм и проверьте, можно ли использовать прежний ответ. Попробуйте ввести 1e- и исправьте ошибку.';
+  counts();
+}
+function reset(){
+  state='plan';saved=null;el('live').textContent='';
+  draw();
+}
+for(const item of ['admin','calc']){
+  el(item).onclick=()=>{
+    if(topic===item)return;
+    topic=item;
+    for(const key of ['admin','calc'])el(key).setAttribute('aria-pressed',String(topic===key));
+    reset();
+  };
+}
+el('reset').onclick=reset;
+el('accent').onchange=()=>el('scenes').classList.toggle('highlight',el('accent').checked);
+reset();
+</script>
+</html>
