@@ -28,7 +28,7 @@ async function test(){
   assert($('#vmExample').hidden);
   const chromeTheme=$('#theme').getAttribute('aria-pressed');
   click('[data-tab=palette]');
-  for(const [key,theme,accent] of [['vcLight','light','#0079AD'],['vcDark','dark','#2EC0FF'],['graphite','graphite','#35D487']]){
+  for(const [key,theme,accent] of [['steelLight','light','#0079AD'],['steelDark','dark','#2EC0FF'],['graphite','graphite','#35D487']]){
     set('preset',key);
     assert.equal($('#specimen').style.getPropertyValue('--primary'),accent);
     assert.equal($('#theme').getAttribute('aria-pressed'),chromeTheme);
@@ -88,6 +88,82 @@ async function test(){
   const project=JSON.parse(await blob.text());
   assert.equal(project.version,2);assert.equal(project.colors.focus,'#CCCCFF');
   assert.equal(project.reviews.S1.note,'Ответ A меняет B');assert.equal(project.platform,'desktop');
+  assert(!('typography' in project));
+  click('[data-tab=plan]');click('#openCase');
+  assert(!$('#workspace').hidden&&$('#plan').hidden);
+  assert.equal(doc.activeElement.id,'before');
+  assert.equal($('[data-case][aria-pressed=true]').dataset.case,'solver');
+  assert.equal($('#decision').textContent,$('#caseQuestion').textContent);
+  assert($('#status-U3').closest('.check').textContent.includes($('#caseProbe').textContent));
+  assert.equal($('#structure').textContent,$('#caseZones').textContent);
+  const tasks=[
+    ['bulk','vm-10','Сверить vm-10'],['monitor','отказ блока','Выделить отказ'],
+    ['config','Версия 18','Сравнить 25'],['input','101 мм','Пересчитать B'],
+    ['solver','0,014','Открыть диагностику B'],['compare','Версия 6','Указать +2 мм']
+  ];
+  assert.equal(doc.querySelectorAll('[data-case]').length,tasks.length);
+  for(const [key,change,action] of tasks){
+    click('[data-case='+key+']');
+    assert.equal($('[data-case][aria-pressed=true]').dataset.case,key);
+    const before=$('#facts').textContent;
+    const rows=()=>[...doc.querySelectorAll('#facts th')].map(t=>t.textContent);
+    const initial=rows();
+    assert(!before.includes(change)&&$('#answers').hidden&&$('#cueBox').hidden);
+    assert.equal(doc.querySelectorAll('#caseZones dd').length,4);
+    click('#resumeCase');
+    assert.equal(doc.activeElement.id,'after');
+    assert.deepEqual(rows(),initial);
+    const after=$('#facts').textContent;
+    assert(after.includes(change)&&!$('#answers').hidden&&$('#cue').hidden);
+    click('#cueToggle');assert.equal($('#cueToggle').getAttribute('aria-expanded'),'true');
+    assert(!$('#cue').hidden&&$('#cue').textContent);
+    assert($('#facts.withCue .updated td'));
+    click('#theme');click('#theme');assert(!$('#cue').hidden);
+    click('#cueToggle');assert.equal($('#facts').textContent,after);
+    const choices=[...doc.querySelectorAll('#choices button')];
+    assert.equal(choices.length,3);
+    assert.equal(choices.filter(b=>b.textContent.startsWith(action)).length,1);
+    for(const b of choices){
+      b.focus();b.click();
+      assert.equal(doc.activeElement,b);
+      assert.equal($('#feedback').textContent.startsWith('Верно.'),b.textContent.startsWith(action));
+      assert.equal(doc.querySelectorAll('#choices [aria-pressed=true]').length,1);
+    }
+    click('#before');
+    assert.equal($('#facts').textContent,before);
+    assert(!$('#feedback').textContent&&$('#answers').hidden);
+    click('#after');assert.equal($('#facts').textContent,after);
+    assert($('#cue').hidden && !$('#choices [aria-pressed=true]'));
+  }
+  click('[data-tab=plan]');click('[data-tab=workspace]');
+  assert.equal($('[data-case][aria-pressed=true]').dataset.case,'compare');
+  click('#save');assert.deepEqual(JSON.parse(await blob.text()),project);
+  assert.equal($('#navCount').textContent,'1/10');
+  click('[data-tab=fonts]');
+  assert.equal($('#typeName').textContent,'Системный');
+  assert.equal($('#projectType').style.getPropertyValue('--focus'),'#CCCCFF');
+  assert.equal(doc.querySelectorAll('[data-font]').length,8);
+  for(const btn of doc.querySelectorAll('[data-font]')){
+    btn.click();
+    assert.equal($('#typeName').textContent,btn.textContent);
+    assert.equal(doc.querySelectorAll('[data-font][aria-pressed=true]').length,1);
+    assert.equal($('#projectType table').textContent,$('#pinnedType table').textContent);
+  }
+  click('[data-font=data]');click('#pinType');click('[data-font=instrument]');
+  assert.equal($('#pinName').textContent,'Панель данных');
+  assert.equal($('#typeName').textContent,'Прибор');
+  assert($('#projectType').style.getPropertyValue('--type-metric').includes('Fira Code'));
+  assert($('#specimen').style.getPropertyValue('--type-heading').includes('Golos Text'));
+  click('#projectType button');
+  assert(!$('#pinnedType .typeMore').hidden);
+  click('[data-swatch=graphite]');
+  assert.equal($('#projectType').style.getPropertyValue('--primary'),'#35D487');
+  assert.equal($('#pinnedType').style.getPropertyValue('--primary'),'#35D487');
+  assert(!$('#projectType .typeMore').hidden);
+  click('#pinnedType button');assert($('#projectType .typeMore').hidden);
+  click('#save');const fontProject=JSON.parse(await blob.text());
+  assert.deepEqual(fontProject,{...project,typography:'instrument'});
+  click('[data-tab=output]');assert($('#result').value.includes('## Шрифты · Прибор'));
   w.confirm=()=>true;click('[data-tab=plan]');click('#reset');
   assert.equal($('#navCount').textContent,'0/10');
   const inputFile=$('#file');
@@ -96,7 +172,12 @@ async function test(){
     Object.defineProperty(inputFile,'files',{configurable:true,value:[file]});
     await inputFile.onchange();
   }
+  await load(fontProject);
+  assert.equal($('#typeName').textContent,'Прибор');
+  await load({...project,typography:'fake'});
+  assert.equal($('#typeName').textContent,'Прибор');
   await load(project);
+  assert.equal($('#typeName').textContent,'Системный');
   assert.equal($('#hex-focus').value,'#CCCCFF');assert.equal($('#title').value,'Окно проверки');assert.equal($('#status-S1').value,'fail');
   await load({...project,scenario:'broken'});
   assert.equal($('#scenario').value,'solver');assert.equal($('#status-S1').value,'fail');
@@ -116,8 +197,12 @@ async function test(){
   click('#toReport');assert.equal($('#result').value,example('desktop.md'));
   click('#download');assert.equal(await blob.text(),example('desktop.md'));
   await load(JSON.parse(example('admin.json')));
+  assert.equal($('[data-case][aria-pressed=true]').dataset.case,'bulk');
   assert.equal($('#navCount').textContent,'0/10');
   click('[data-tab=audit]');click('#toReport');click('#download');assert.equal(await blob.text(),example('admin.md'));
-  console.log('OK · вкладки, 6 сценариев, отметки, импорт и экспорт, защита от сброса, цвета, клиент');
+  w.location.hash='#workspace';
+  w.dispatchEvent(new w.Event('hashchange'));
+  assert(!$('#workspace').hidden&&$('#output').hidden);
+  console.log('OK · вкладки, 6 сценариев возврата, отметки, импорт и экспорт, защита от сброса, цвета, 8 вариантов шрифтов, клиент');
 }
 test().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>w.close());

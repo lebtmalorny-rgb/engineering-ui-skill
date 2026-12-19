@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Заполнение бака · Учебная модель</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--page:#eef2f6;--paper:#fff;--bg:#f6f9fc;--ink:#142d3d;--muted:#455e70;--line:#d5e0e8;--edge:#678195;--a:#075eae;--b:#006b5c;--on:#fff;--pick:#e1effb;--focus:#8032bd;--warn:#8b4006;--bad:#ac2436;--grid:#dce5ef}
+:root.dark{color-scheme:dark;--page:#0e161f;--paper:#17232f;--bg:#121c27;--ink:#f0f5fa;--muted:#b7c8d4;--line:#344758;--edge:#8599aa;--a:#82c4ff;--b:#55e4bf;--on:#0d2430;--pick:#203f57;--focus:#ebbeff;--warn:#ffce88;--bad:#ffa5ad;--grid:#253748}
+body{margin:0;color:var(--ink);background:var(--page);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,dl,dd{margin:0}
+h1{font-size:22px;letter-spacing:-.03em}h2{font-size:18px;letter-spacing:-.015em}
+button,input{font:inherit;color:inherit;accent-color:var(--a)}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;min-height:40px;background:var(--paper);border:1px solid var(--edge);border-radius:6px;padding:7px 13px;font-weight:550}
+button:hover{background:var(--pick)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+[hidden]{display:none!important}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+.wrap{max-width:1230px;margin:auto;padding:0 24px}
+.row,.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.top{padding-block:14px}
+small,.muted,dt,summary{color:var(--muted);font-size:14px}
+.title{display:flex;gap:13px;align-items:center}
+.symbol{color:var(--a);width:34px}
+.switch{display:flex;padding:3px;border-radius:8px;gap:3px;background:var(--bg);border:1px solid var(--line)}
+.switch button{background:transparent;padding:8px 16px;border-color:transparent;color:var(--muted)}
+.switch button:hover{border-color:var(--edge)}
+.switch [aria-pressed=true]{color:var(--a);background:var(--pick);border-color:var(--a)}
+#theme{border-color:var(--line);font-size:14px}
+#theme::before{content:"";width:21px;height:12px;border:1px solid var(--edge);border-radius:10px;background:radial-gradient(circle at 6px 6px,var(--muted) 4px,transparent 4.5px)}
+#theme[aria-pressed=true]::before{background:radial-gradient(circle at 15px 6px,var(--on) 4px,var(--a) 4.5px)}
+main.wrap{display:grid;grid-template-columns:292px minmax(0,1fr);gap:16px;align-items:start;padding-block:22px}
+aside,article{border:1px solid var(--line);background:var(--paper);border-radius:10px;min-width:0}
+aside{padding:20px}
+aside h2{margin-bottom:16px}
+form{margin-top:18px}
+label{display:block;font-weight:600}
+#diameter{background:var(--paper);display:block;width:100%;margin:6px 0 3px;padding:8px 11px;border:1px solid var(--edge);border-radius:5px;font-size:17px}
+#diameter[aria-invalid=true]{border-color:var(--bad);outline-color:var(--bad)}
+#status{margin-top:10px;font-size:14px;color:var(--warn)}
+#status.error{color:var(--bad)}
+#edit .row{gap:6px;margin-top:15px}
+#apply{flex:auto;background:var(--a);border-color:var(--a);color:var(--on)}
+#apply:hover{box-shadow:inset 0 0 0 2px var(--paper)}
+#reset{border-color:transparent;font-size:14px;padding-inline:6px;color:var(--a)}
+dl div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-block:5px}
+dd{font-weight:590}
+.result{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}
+.result dd{font-size:17px}
+.a{color:var(--a)}.b{color:var(--b)}
+#growth{font-size:23px}
+article>section{padding:20px}
+.stage{border-radius:6px;margin-top:14px;overflow:hidden;background-color:var(--bg);background-image:radial-gradient(var(--grid) 1px,transparent 1px);background-size:16px 16px}
+svg{display:block;width:100%;max-height:382px;overflow:visible}
+svg text{fill:currentColor;font-size:15px}
+#tanks{padding:5px 0}
+.vessel{fill:var(--paper);stroke:currentColor;stroke-width:1.6}
+.water{fill:currentColor;fill-opacity:.24}
+.mark{stroke:currentColor;fill:none;stroke-width:1.8}
+.dim{stroke:currentColor;fill:none;stroke-width:1}
+.grid{stroke:var(--line);stroke-width:1.2}
+.key{display:flex;align-items:center;gap:7px}
+.key:before{content:"";width:24px;border-top:3px solid currentColor}
+.key.b:before{border-top-style:dashed}
+#plot{background:var(--bg);margin-top:10px;border-radius:6px}
+#plot text{font-size:14px}
+#signal .path{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px;font-size:14px;color:var(--muted)}
+.path button{min-height:35px;color:var(--a);padding:6px 9px;border-color:var(--edge)}
+#formulas tr:focus{background:var(--pick);outline:2px solid var(--focus);outline-offset:-2px}
+#calc .sheet{overflow-x:auto;margin-top:18px}
+table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap}
+td,th{padding:13px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:580;font-size:14px}
+td:first-child,th:first-child{text-align:left}
+thead{background:var(--bg)}
+th code{display:block;color:var(--muted);font-size:14px;font-weight:400}
+#calc p{margin-top:14px}
+.readout{display:flex;flex-wrap:wrap;gap:20px;padding:15px 20px;align-items:baseline;border-top:1px solid var(--line)}
+.readout strong{font-size:19px;white-space:nowrap}
+.readout .delta{margin-left:auto}
+.track{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px}
+.track label{min-width:115px}
+#time{flex:1;min-width:135px;min-height:31px;margin:0;cursor:pointer}
+.timebar{background:var(--bg);border-top:1px solid var(--line);padding:12px 20px 14px;border-radius:0 0 10px 10px}
+.timebar .track{margin-top:0}
+.details{grid-column:1/-1;font-size:14px;color:var(--muted)}
+summary{cursor:pointer;min-height:36px;font-weight:550}
+.details p{margin:.3em 0 .7em;max-width:86ch}
+a{color:var(--a)}
+@media(max-width:960px){.wrap{padding-inline:16px}.switch button{padding-inline:11px}main.wrap{grid-template-columns:250px minmax(0,1fr);gap:12px}article>section,aside{padding:14px}.readout{gap:11px;padding:12px}.readout strong{font-size:17px}.switch{order:3;flex-basis:100%}.switch button{flex:1}}
+@media(max-width:780px){main.wrap{grid-template-columns:1fr;padding-block:12px}aside{display:grid;grid-template-columns:1fr 1fr;gap:14px}aside h2{margin-bottom:8px}.result{border:0;margin:0;padding-top:0}form{margin-top:10px}.readout .delta{margin-left:0}.top{gap:10px}h1{font-size:19px}}
+@media(max-width:590px){.wrap{padding-inline:10px}aside{display:block}.result{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}dl div{padding-block:3px}.switch button{padding:6px 3px;font-size:14px}.symbol{display:none}.title small,#theme{font-size:12px}#theme{padding-inline:7px}.readout{gap:7px 15px}.key:before{width:14px}.readout strong{font-size:16px}.timebar{padding:12px}.track{gap:5px}article>section{padding:12px}.stage svg text{font-size:21px}#plot text{font-size:19px}.result dd{font-size:16px}#growth{font-size:18px}td,th{padding:9px 6px;font-size:14px}}
+@media(pointer:coarse){button,#time{min-height:44px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <div class="title">
+    <svg class="symbol" aria-hidden="true" viewBox="0 0 36 40" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="18" cy="8" rx="14" ry="6"/><path d="M4 8V31A14 6 0 0 0 32 31V8M4 21A14 6 0 0 0 32 21M4 21A14 6 0 0 1 32 21" /></svg>
+    <div><h1>Заполнение бака</h1><small>Учебная модель · A и B</small></div>
+  </div>
+  <div class="switch" role="group" aria-label="Представление">
+    <button data-view="model" aria-pressed="true">Модель</button>
+    <button data-view="calc" aria-pressed="false">Расчёт</button>
+    <button data-view="signal" aria-pressed="false">Сигналы</button>
+  </div>
+  <button id="theme" aria-pressed="false">Тёмная тема</button>
+</div></header>
+<main class="wrap">
+  <aside aria-label="Параметры и сводка">
+    <div>
+      <h2>Параметры</h2>
+      <dl>
+        <div><dt>Высота</dt><dd>2 м</dd></div>
+        <div><dt>Подача</dt><dd>50 л/с</dd></div>
+        <div><dt>Диаметр A</dt><dd>1000 мм</dd></div>
+      </dl>
+      <form id="edit" novalidate>
+        <label for="diameter">Диаметр B, мм</label>
+        <input id="diameter" inputmode="numeric" value="1100" aria-describedby="bounds status">
+        <small id="bounds">Целое от 800 до 1400</small>
+        <div id="status" role="status"></div>
+        <div class="row"><button id="apply" type="submit">Пересчитать B</button><button id="reset" type="button">Сбросить</button></div>
+      </form>
+    </div>
+    <div class="result">
+      <h2>Время заполнения</h2>
+      <dl>
+        <div><dt class="key a">База A</dt><dd id="timeA"></dd></div>
+        <div><dt class="key b">Бак B</dt><dd id="timeB"></dd></div>
+        <div><dt>Изменение к A</dt><dd id="growth"></dd></div>
+      </dl>
+    </div>
+  </aside>
+  <article aria-label="Результаты">
+    <section id="model">
+      <div class="row"><h2>Уровень жидкости</h2><small>Осевое сечение</small></div>
+      <div class="stage"><svg id="tanks" viewBox="0 0 720 360" role="img" aria-label="Баки A и B с размерами и уровнем жидкости"></svg></div>
+    </section>
+    <section id="calc" hidden>
+      <div class="row"><h2>Расчёт по шагам</h2><small>Единицы СИ</small></div>
+      <div class="sheet" tabindex="0" role="region" aria-label="Сравнение расчётов A и B">
+        <table><thead><tr><th scope="col">Величина</th><th class="a" scope="col">База A</th><th class="b" scope="col">Бак B</th><th scope="col">B − A</th></tr></thead><tbody id="formulas"></tbody></table>
+      </div>
+      <p class="muted">Диаметр d в мм · H = 2 м · Q = 0,05 м³/с. Разности вычислены до округления.</p>
+    </section>
+    <section id="signal" hidden>
+      <div class="row"><h2>Уровень во времени</h2><small id="source"></small></div>
+      <div class="path" role="group" aria-label="Перейти к формуле">
+        <button data-formula="diam">Диаметр D</button> → <button data-formula="area">Площадь S</button> →
+        <button data-formula="speed">Скорость подъёма Q / S</button> → <button data-formula="level">Уровень h</button>
+      </div>
+      <svg id="plot" viewBox="0 0 720 290" role="img" aria-label="Высота жидкости в метрах за 70 секунд для A и B"></svg>
+    </section>
+    <div class="readout" aria-live="polite">
+      <div class="key a">A <strong id="levelA"></strong></div>
+      <div class="key b">B <strong id="levelB"></strong></div>
+      <div class="delta">B − A &nbsp;<strong id="difference"></strong></div>
+    </div>
+    <div class="timebar">
+      <div class="track"><label for="time">Время &nbsp;<output id="at" for="time">20 с</output></label>
+      <input type="range" id="time" min="0" max="70" value="20" step="1" aria-describedby="sample"></div>
+      <small id="sample"></small>
+    </div>
+  </article>
+  <details class="details"><summary>Условия модели и источники</summary>
+    <p>Пустой цилиндрический бак без утечек. Подача отключается при заполнении. Значения рассчитаны по идеальной модели. В учебный ряд записаны точки через 5 с и момент заполнения. Между точками используется линейная интерполяция.</p>
+    <p>В примере показаны отдельные приёмы из Fusion, MATLAB и Simulink. <a href="index.html#modeling">Перейти к исследованию</a></p>
+  </details>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const put=(id,v)=>{document.getElementById(id).textContent=v};
+const num=(v,p=3)=>v.toFixed(p).replace('.',',');
+const diff=(v,p=3)=>{
+  if(v!==0 && Number(Math.abs(v).toFixed(p))===0)p=5;
+  return (v<0?'−':v>0?'+':'')+num(Math.abs(v),p);
+};
+const litresPerSecond=50,height=2;
+function simulate(mm){
+  const diameter=mm/1000,area=Math.PI*diameter**2/4,capacity=area*height;
+  const speed=litresPerSecond/1000/area,full=height/speed;
+  const times=[full];
+  for(let x=0;x<=70;x+=5)times.push(x);
+  const samples=times.sort((a,b)=>a-b).map(t=>({t,h:t>=full?height:t*speed}));
+  return {mm,diameter,area,capacity,speed,full,samples}
+}
+const A=simulate(1000);
+let B=simulate(1100);
+function readAt(model,t){
+  const i=model.samples.findIndex(s=>s.t>=t);
+  const right=model.samples[i];
+  if(right.t===t)return right.h;
+  const left=model.samples[i-1];
+  return left.h+(right.h-left.h)*(t-left.t)/(right.t-left.t);
+}
+function tank(m,level,x,name){
+  const width=m.diameter*115,left=x-width/2,right=x+width/2;
+  const waterline=288-level*115;
+  return `<g class="${name.toLowerCase()}" text-anchor="middle">
+    <text x="${x}" y="30" font-weight="650">Бак ${name}</text>
+    <path class="vessel" d="M${left} 58h${width}v230h-${width}Z"/>
+    <rect class="water" x="${left}" y="${waterline}" width="${width}" height="${288-waterline}"/>
+    <path class="mark" d="M${left} ${waterline}H${right}" ${name==='B'?'stroke-dasharray="7 4"':''}/>
+    <text x="${right+10}" y="${waterline+5}" text-anchor="start" font-weight="660">${num(level)} м</text>
+    <path class="dim" d="M${left} 298v18m0 -9H${right}m0 -9v18M${left-18} 58h-14m7 0V288m-7 0h14"/>
+    <text x="${x}" y="343">Ø ${m.mm} мм</text>
+    <text transform="translate(${left-36},173) rotate(-90)">2 м</text>
+  </g>`;
+}
+function plot(t,a,b){
+  const X=v=>58+9*v,Y=v=>234-98*v;
+  let html='<text x="17" y="22">м</text><text x="704" y="264">с</text>';
+  for(let i=0;i<=2;i+=.5){
+    html+=`<path class="grid" d="M58 ${Y(i)}H688"/><text text-anchor="end" x="45" y="${Y(i)+5}">${num(i,1)}</text>`;
+  }
+  for(let i=0;i<=70;i+=10){
+    html+=`<path class="grid" d="M${X(i)} 38V234"/><text text-anchor="middle" x="${X(i)}" y="264">${i}</text>`;
+  }
+  for(const [key,model] of [['a',A],['b',B]]){
+    const points=model.samples.map(p=>X(p.t)+','+Y(p.h)).join(' ');
+    html+=`<polyline class="${key}" points="${points}" fill="none" stroke="currentColor" stroke-width="3" ${key==='b'?'stroke-dasharray="10 5"':''}/>`;
+  }
+  html+=`<path d="M${X(t)} 22V234" stroke="currentColor" stroke-dasharray="4 3" stroke-width="1.4"/>
+    <circle class="a" cx="${X(t)}" cy="${Y(a)}" r="7" fill="var(--paper)" stroke="currentColor" stroke-width="3"/>
+    <rect class="b" x="${X(t)-4}" y="${Y(b)-4}" width="8" height="8" fill="currentColor"/>`;
+  $('#plot').innerHTML=html;
+}
+function draw(){
+  const t=Number($('#time').value),a=readAt(A,t),b=readAt(B,t);
+  put('at',t+' с');
+  put('levelA',num(a)+' м');put('levelB',num(b)+' м');
+  put('difference',diff(b-a)+' м');
+  const method=t%5===0?'Отсчёт модели':'Линейная интерполяция';
+  put('sample',method+' · шаг 5 с и точка заполнения');
+  $('#time').setAttribute('aria-valuetext',t+' с, '+method+', A '+num(a)+' м, B '+num(b)+' м');
+  $('#tanks').innerHTML=tank(A,a,182,'A')+tank(B,b,538,'B');
+  put('source','B · Ø '+B.mm+' мм');
+  plot(t,a,b);
+  const rows=[
+    ['diam','Диаметр, м','D = d / 1000',A.diameter,B.diameter],
+    ['area','Площадь, м²','S = πD² / 4',A.area,B.area,5],
+    ['capacity','Вместимость, м³','V = S × H',A.capacity,B.capacity,5],
+    ['fill','Время заполнения, с','T = V / Q',A.full,B.full],
+    ['speed','Скорость до заполнения, м/с','v = Q / S',A.speed,B.speed,5],
+    ['level','Уровень в '+t+' с, м','h = min(H, vt)',a,b]
+  ];
+  $('#formulas').innerHTML=rows.map(([key,label,formula,x,y,p])=>
+    `<tr id="step-${key}" tabindex="-1"><th scope="row">${label} <code>${formula}</code></th><td>${num(x,p)}</td><td>${num(y,p)}</td><td>${diff(y-x,p)}</td></tr>`).join('');
+  put('timeA',num(A.full)+' с');put('timeB',num(B.full)+' с');
+  put('growth',B.mm===A.mm?'0 %':diff((B.full/A.full-1)*100,1)+' %');
+}
+const field=$('#diameter');
+function status(error=false){
+  const changed=field.value.trim()!==String(B.mm);
+  if(error)field.setAttribute('aria-invalid','true');
+  else field.removeAttribute('aria-invalid');
+  $('#status').classList.toggle('error',error);
+  put('status',(error?'Введите целое от 800 до 1400. ':'')+(changed?'В расчёте B пока '+B.mm+' мм.':''));
+}
+field.oninput=()=>status();
+$('#edit').onsubmit=e=>{
+  e.preventDefault();
+  const raw=field.value.trim(),d=Number(raw);
+  if(!/^[0-9]{3,4}$/.test(raw)||d<800||d>1400){status(true);field.focus();return}
+  B=simulate(d);field.value=String(d);status();draw();
+};
+$('#time').oninput=draw;
+$('#reset').onclick=()=>{
+  B=simulate(1100);field.value='1100';$('#time').value='20';status();draw();
+};
+for(const button of document.querySelectorAll('[data-view]')){
+  button.onclick=()=>{
+    for(const choice of document.querySelectorAll('[data-view]')){
+      const selected=button===choice;
+      choice.setAttribute('aria-pressed',String(selected));
+      document.getElementById(choice.dataset.view).hidden=!selected;
+    }
+  };
+}
+for(const link of document.querySelectorAll('[data-formula]')){
+  link.onclick=()=>{
+    $('[data-view=calc]').click();
+    document.getElementById('step-'+link.dataset.formula).focus();
+  };
+}
+function theme(dark){
+  document.documentElement.classList.toggle('dark',dark);
+  $('#theme').setAttribute('aria-pressed',String(dark));
+}
+$('#theme').onclick=()=>theme(!document.documentElement.classList.contains('dark'));
+theme(window.matchMedia?.('(prefers-color-scheme: dark)').matches||false);
+draw();
+</script>
+</body>
+</html>

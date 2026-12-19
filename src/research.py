@@ -4,9 +4,9 @@ import re
 root=Path(__file__).resolve().parent
 research=root.parent / "research"
 md=MarkdownIt('commonmark',{'html':False}).enable('table')
-files=['README.md','03-engineering-ui.md','01-skills.md','02-ergonomics.md','04-evaluation.md','05-forms-and-actions.md','06-colors.md']
-keys=['overview','work','skills','science','tests','forms','palette']
-chapters=['Обзор','Рабочее место','Навыки и AI','Эргономика','Испытания','Формы и текст','Цвет и состояния']
+files=['README.md','03-engineering-ui.md','01-skills.md','02-ergonomics.md','04-evaluation.md','05-forms-and-actions.md','06-colors.md','07-modeling.md','08-industrial.md','09-typography.md','10-literature.md','11-bibliography.md','12-workspace.md']
+keys=['overview','work','skills','science','tests','forms','palette','modeling','industrial','typography','literature','bibliography','focus']
+chapters=['Обзор','Рабочее место','Навыки и AI','Эргономика','Испытания','Формы и текст','Цвет и состояния','Модели и графики','Панели и приборы','Шрифты и цифры','Обзор литературы','Библиография','Внимание оператора']
 special={'Три готовые палитры':'schemes','Разбор конструктора Engineering UI':'constructor','Две формы в работе':'interactive','А. Консоль системного администратора':'admin','Б. Инженерная расчётная программа':'calc','UI UX Pro Max для инженерных программ':'promax','Сравнение AI-скиллов':'catalog','Проверка одной рекомендации на числах':'colors','Как принимать решения при противоречиях':'decisions','Разобранный пример. Массовая остановка виртуальных машин':'vm','Разобранный пример. Диаметр в миллиметрах, длина в метрах':'volume'}
 nav=[]
 main=[]
@@ -18,6 +18,7 @@ def anchored(match):
     if level=='2' and k!='overview':
         row.append(f'<a href="#{i}">{label}</a>')
     return f'<h{level} id="{i}">{label}</h{level}>'
+assert len(files)==len(keys)==len(chapters)
 for idx,(f,k,c) in enumerate(zip(files,keys,chapters)):
     seq=0
     row=[]
@@ -33,11 +34,21 @@ for idx,(f,k,c) in enumerate(zip(files,keys,chapters)):
         fragment=fragment.replace(f'href="{fname}"',f'href="#{key}"')
     if idx==0:
         fragment=fragment.replace('<h2 id="overview-1">','''<nav class="paths" aria-label="Разделы по задачам">
+<a href="#focus"><em>Внимание оператора</em>Какие данные оставить на виду</a>
+<a href="../start.html#workspace"><em>После перерыва</em>Шесть учебных ситуаций</a>
+<a href="#bibliography"><em>Библиография</em>Список литературы</a>
+<a href="#literature"><em>Обзор</em>Что применять и как проверить</a>
+<a href="#industrial"><em>Панели и приборы</em>Две статьи и обсуждения</a>
+<a href="#typography"><em>Шрифты и цифры</em>Кириллица, знаки и коды</a>
+<a href="../start.html#fonts"><em>Сравнить шрифты</em>Один экран, два варианта</a>
+<a href="forms-lab.html"><em>Сравнить формы</em>Две версии одной задачи</a>
 <a href="#forms"><em>Формы и кнопки</em>Сколько текста оставить</a>
 <a href="#palette"><em>Цвет и состояния</em>Выбор палитры</a>
 <a href="#admin"><em>Администрирование</em>Контроль операций</a>
 <a href="#calc"><em>Вычисления</em>Проверка результата</a>
-<a href="#promax"><em>Подробный разбор</em>UI UX Pro Max</a>
+<a href="#modeling"><em>Модели и графики</em>Модель, расчёт и сигнал</a>
+<a href="model-lab.html"><em>Учебная модель</em>Сравнить два бака</a>
+<a href="#catalog"><em>Инструкции для ИИ</em>19 скиллов</a>
 <a href="#tests"><em>Практика</em>12 контрольных задач</a>
 </nav><h2 id="overview-1">''')
     if k in ('skills','palette'):
@@ -64,6 +75,6 @@ template='''<!doctype html>
 <div class="asideTitle">Инженерные<br>интерфейсы</div>
 <nav aria-label="Разделы исследования">'''+''.join(nav)+'''</nav>
 <div class="meta">Ключевые примеры</div>
-<nav aria-label="Быстрые переходы" class="quick"><a href="forms-lab.html">Сравнить две формы</a><a href="#schemes">Три палитры</a><a href="#vm">Массовая операция</a><a href="#volume">Проверка расчёта</a><a href="#promax">UI UX Pro Max</a><a href="#colors">Контраст статусов</a><a href="#catalog">19 AI-скиллов</a></nav>
+<nav aria-label="Быстрые переходы" class="quick"><a href="../start.html#workspace">Возврат к работе</a><a href="forms-lab.html">Сравнить две формы</a><a href="#schemes">Три палитры</a><a href="#vm">Массовая операция</a><a href="#volume">Проверка расчёта</a><a href="../start.html#fonts">Сравнить шрифты</a><a href="#colors">Контраст статусов</a><a href="#catalog">19 AI-скиллов</a></nav>
 </aside><main>'''+''.join(main)+'''</main></div></body></html>'''
 (research/'index.html').write_text(template,encoding='utf-8')

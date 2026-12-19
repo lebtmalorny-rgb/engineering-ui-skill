@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Инженерный UI · Проектирование и проверка</title>
-<style>/* theme */</style>
+<style>/* theme */
+/* fonts */</style>
 </head>
 <body>
 <header>
@@ -19,8 +20,10 @@
   </div>
   <nav class="wrap" aria-label="Разделы">
     <button data-tab="plan" aria-current="page">Проект</button>
+    <button data-tab="workspace">Компоновка</button>
     <button data-tab="audit">Проверки <span class="badge" id="navCount"></span></button>
     <button data-tab="palette">Цвета</button>
+    <button data-tab="fonts">Шрифты</button>
     <button data-tab="output">Задание и отчёт</button>
   </nav>
 </header>
@@ -56,15 +59,57 @@
             <p class="event" id="event" role="status"></p><p class="hint" id="remedy"></p>
           </details>
           <details><summary>Структура экрана</summary>
+            <p><strong id="decision"></strong></p>
             <p class="warning" id="risk"></p>
-            <dl class="sampleText">
-              <div><dt>Контекст</dt><dd id="zone0"></dd></div><div><dt>Работа</dt><dd id="zone1"></dd></div>
-              <div><dt>Детали</dt><dd id="zone2"></dd></div><div><dt>Контроль</dt><dd id="zone3"></dd></div>
-            </dl>
+            <dl class="sampleText" id="structure"></dl>
+            <button class="link" id="openCase">Проверить возврат после перерыва</button>
           </details>
         </div>
       </div>
     </div>
+  </section>
+  <section id="workspace" hidden>
+    <div class="heading">
+      <h1>Возврат к работе</h1>
+      <p class="hint">Учебные данные · Ответы не влияют на проект</p>
+    </div>
+    <div id="cases" class="segment" role="group" aria-label="Учебные ситуации"></div>
+    <div class="split">
+      <div class="card">
+        <div class="heading">
+          <h2 id="caseTitle"></h2>
+          <div class="segment" role="group" aria-label="Состояние рабочего места">
+            <button id="before">До перерыва</button>
+            <button id="after">После перерыва</button>
+          </div>
+        </div>
+        <table aria-labelledby="caseTitle">
+          <thead><tr><th scope="col" id="caseLabel"></th><th scope="col" id="caseTime"></th></tr></thead>
+          <tbody id="facts"></tbody>
+        </table>
+        <div id="cueBox" hidden>
+          <button class="link" id="cueToggle" aria-expanded="false" aria-controls="cue">Показать изменения</button>
+          <p id="cue" hidden></p>
+        </div>
+      </div>
+      <div class="card">
+        <h2 id="caseQuestion"></h2>
+        <div id="intro">
+          <p id="caseTask"></p>
+          <div class="row"><button class="primary" id="resumeCase">Вернуться после перерыва</button></div>
+        </div>
+        <div id="answers" hidden>
+          <p class="hint">Выберите следующий шаг</p>
+          <div id="choices" role="group" aria-labelledby="caseQuestion"></div>
+          <p id="feedback" role="status"></p>
+        </div>
+        <details id="rationale"><summary>Почему так расположены данные</summary>
+          <dl class="sampleText" id="caseZones"></dl>
+          <h3>Проверка на своём экране</h3><p id="caseProbe"></p>
+        </details>
+      </div>
+    </div>
+    <p id="caseStatus" class="sr" role="status"></p>
   </section>
   <section id="audit" hidden>
     <div class="heading"><div><h1>Проверки</h1><p id="auditTitle"></p></div><button class="primary" data-go="output" id="toReport">Открыть отчёт</button></div>
@@ -105,6 +150,65 @@
       </div>
     </div>
   </section>
+  <section id="fonts" hidden>
+    <div class="heading">
+      <h1>Шрифты проекта</h1>
+      <button class="link" data-go="output" data-format="md">Открыть отчёт</button>
+    </div>
+    <div id="fontChoices" class="segment" role="group" aria-label="Шрифт для проекта"></div>
+    <p class="hint" id="typeNote" role="status"></p>
+    <div class="heading typeTools">
+      <div class="row"><span>Цвет образцов</span>
+        <div class="segment" role="group" aria-label="Палитра только для сравнения">
+          <button data-swatch="project">Из проекта</button><button data-swatch="steelLight">Светлая</button>
+          <button data-swatch="steelDark">Тёмная</button><button data-swatch="graphite">Графит</button>
+        </div>
+      </div>
+      <button id="pinType">Закрепить выбор для сравнения</button>
+    </div>
+    <div class="split specimens">
+      <div><h2>Для сравнения · <span id="pinName"></span></h2><div id="pinnedType" class="typePanel"></div></div>
+      <div><h2>В проекте · <span id="typeName"></span></h2><div id="projectType" class="typePanel"></div></div>
+    </div>
+    <template id="typeWindow">
+      <div class="heading">
+        <h3>Контур охлаждения</h3>
+        <span class="caption">Учебные данные</span>
+      </div>
+      <div class="reading"><span>Подача · <code>T-01</code></span><strong>−8,05 °C</strong></div>
+      <svg viewBox="-10 -3 456 126" role="img" aria-label="Температура подачи за 15 минут снизилась с минус 6 до минус 8,05 градуса Цельсия">
+        <path d="M42 14H429 M42 51H429 M42 88H429" fill="none" stroke="var(--edge)" stroke-dasharray="3 4"/>
+        <g fill="currentColor" text-anchor="end"><text x="33" y="19">−6</text><text x="33" y="56">−8</text><text x="33" y="93">−10</text></g>
+        <g fill="currentColor"><text x="42" y="113">11:00</text><text x="171" text-anchor="middle" y="113">11:05</text><text x="300" text-anchor="middle" y="113">11:10</text><text x="429" text-anchor="end" y="113">11:15</text></g>
+        <path d="M42 14 L68 26 94 22 119 33 145 42 171 37 197 47 223 44 248 61 274 56 300 65 326 56 352 60 377 51 403 56 429 51.925" fill="none" stroke="var(--primary)" stroke-linejoin="round" stroke-width="3"/>
+        <circle cx="429" cy="51.925" r="5" fill="var(--primary)"/>
+      </svg>
+      <div class="typeTable" tabindex="0" role="region" aria-label="Температуры датчиков">
+        <table>
+          <thead><tr><th scope="col">Датчик</th><th scope="col">Замер, °C</th><th scope="col">Задано, °C</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>T-01</code> · Подача</th><td>−8,05</td><td>−8,00</td></tr>
+            <tr><th scope="row"><code>T-02</code> · Возврат</th><td>−4,11</td><td>−4,00</td></tr>
+            <tr><th scope="row"><code>T-03</code> · Резерв</th><td class="gap">Нет связи</td><td>−8,00</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="heading typeFoot">
+        <span class="caption">ΔT = −0,05 °C</span>
+        <button class="primary" aria-expanded="false">Показать параметры</button>
+      </div>
+      <div class="typeMore" hidden>
+        <p>Расход · 18,88 м³/ч</p>
+        <p>Погрешность измерения · ±0,02 °C</p>
+        <p>Проверка знаков · <code>0 O О · 1 l I · 3 З · −5.0e−2</code></p>
+        <p>Табличные цифры · <span>111,11</span> и <span>888,88</span></p>
+      </div>
+    </template>
+    <details class="fontInfo"><summary>Гарнитуры и подстановки</summary><dl id="fontRoles"></dl>
+      <p>Порядок поиска шрифтов зависит от роли. Если шрифта или символа нет, устройство может использовать замену. Указанные названия показывают настройки, фактический вывод проверьте на устройстве.</p>
+    </details>
+    <details class="fontInfo"><summary>Лицензии встроенных шрифтов</summary><!-- licenses --></details>
+  </section>
   <section id="output" hidden>
     <div class="card">
       <h1>Задание и отчёт</h1>
@@ -116,8 +220,10 @@
 </main>
 <footer class="wrap"><span>Инженерный UI · 2.0 · Локально</span><span id="dirty">Чтобы продолжить позже, сохраните проект в JSON.</span></footer>
 <script>/* palette */</script>
+<script>/* typography */</script>
 <script>/* catalog */</script>
 <script>/* engine */</script>
+<script>/* workspace */</script>
 <script>/* view */</script>
 </body>
 </html>

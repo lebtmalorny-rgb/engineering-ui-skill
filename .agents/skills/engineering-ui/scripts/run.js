@@ -8,6 +8,9 @@ function run([cmd,arg,extra,...tail]){
   if(tail.length)throw Error(help);
   if(cmd==='list' && !arg)return Object.entries(api.profiles).map(([key,v])=>key+' · '+v.label).join('\n');
   if(cmd==='palette' && arg && !extra){
+    // Keep earlier command lines working without advertising legacy names.
+    if(arg==='vcLight')arg='steelLight';
+    if(arg==='vcDark')arg='steelDark';
     if(!Object.keys(api.palettes).includes(arg))throw Error(help);
     const colors=api.palettes[arg],pairs=api.colors({colors});
     if(pairs.some(c=>!c.pass))process.exitCode=1;

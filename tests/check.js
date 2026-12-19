@@ -22,7 +22,7 @@ try{
   assert(api.contrast('#767676','#FFFFFF')>4.5);
   assert(api.contrast('#777777','#FFFFFF')<4.5);
   assert.equal(api.contrast('#FF0000','#FFFFFF').toFixed(4),'3.9985');
-  const references=['vcLight','vcDark','graphite'];
+  const references=['steelLight','steelDark','graphite'];
   for(const key of ['light','dark','teal',...references,'example']){
     assert(api.palettes[key] && api.palette.titles[key],key);
     const colors=api.palettes[key],pairs=api.colors({...api.fresh(),colors}),bad=pairs.filter(c=>!c.pass);
@@ -40,6 +40,51 @@ try{
   }
   check(2,process.execPath,[cli,'palette','constructor']);
   const blank=api.fresh();
+  // Product research stays separate from reusable guidance, labels and generated text.
+  const branded=/vcenter|vsphere|vmware|autodesk|\bfusion\b|matlab|simulink|ui[ -]ux[ -]pro[ -]max|cloudscape|carbondesignsystem/i;
+  const skill=path.join(root,'.agents/skills/engineering-ui');
+  for(const file of ['SKILL.md','agents/openai.yaml',...fs.readdirSync(path.join(skill,'references')).map(f=>'references/'+f),...fs.readdirSync(path.join(skill,'scripts')).map(f=>'scripts/'+f)]){
+    assert.doesNotMatch(fs.readFileSync(path.join(skill,file),'utf8'),branded,file);
+  }
+  assert.doesNotMatch(fs.readFileSync(path.join(root,'examples/vm-panel.html'),'utf8'),branded);
+  const html=fs.readFileSync(path.join(root,'start.html'),'utf8');
+  // Legal notices retain the names of the authors of third-party fonts.
+  assert.doesNotMatch(html.replace(/<pre lang="en">[\s\S]*?<\/pre>/g,'').replace(/data:font\/\w+;base64,[\w+/=]+/g,''),branded);
+  assert(html.includes("font-src data:;") && html.includes("connect-src 'none'"));
+  const embedded=[...html.matchAll(/data:font\/\w+;base64,([\w+/=]+)/g)].map(m=>m[1]);
+  assert.equal(embedded.length,6);
+  const assets=path.join(root,'assets/fonts');
+  for(const group of ['clarity-city','fira-code','fira-sans','golos-text']){
+    const dir=path.join(assets,group);
+    const license=fs.readFileSync(path.join(dir,'LICENSE'),'utf8');
+    assert(html.includes(license.split('\n').find(line=>/copyright/i.test(line))));
+    for(const name of fs.readdirSync(dir).filter(f=>/\.(woff2|ttf)$/.test(f))){
+      assert(embedded.includes(fs.readFileSync(path.join(dir,name),'base64')),name);
+    }
+  }
+  for(const [old,name] of [['vcLight','steelLight'],['vcDark','steelDark']]){
+    assert.equal(check(0,process.execPath,[cli,'palette',old]),check(0,process.execPath,[cli,'palette',name]));
+  }
+  for(const typography of [null,{},true,'','fake','__proto__','toString','inherit;url()']){
+    assert.throws(()=>api.validate({...blank,typography}),/шрифтов/);
+  }
+  assert.deepEqual(api.validate({...blank,typography:'system'}),blank);
+  for(const [key,font] of Object.entries(api.typography)){
+    for(const colors of Object.values(api.palettes)){
+      const p=api.validate({...blank,typography:key,colors});
+      assert.deepEqual(p.colors,colors);
+      assert.deepEqual(api.validate(JSON.parse(JSON.stringify(p))),p);
+      for(const prompt of [true,false]){
+        const report=api.documentText(p,prompt);
+        assert.doesNotMatch(report,branded);
+        if(key==='system')assert(!report.includes('## Шрифты'));
+        else{
+          assert(report.includes('## Шрифты · '+font.label));
+          for(const role of Object.keys(api.fontRoles))assert(report.includes(font[role]));
+        }
+      }
+    }
+  }
   for(const key of references){
     const p={...blank,colors:{...api.palettes[key]}};
     assert.equal(api.preset(api.validate(p)),key);
@@ -67,6 +112,8 @@ try{
   for(const bad of ['#fff','yellow','123456','#FFFFFZ',null])assert.throws(()=>api.hex(bad));
   const keys=Object.keys(api.profiles);
   assert.equal(keys.length,6);
+  assert.equal(new Set(api.zoneLabels).size,4);
+  assert.equal(new Set(keys.map(k=>api.profiles[k].resume)).size,6);
   let variants=0;
   const prefixes={codex:'$engineering-ui',opencode:'@engineering-ui',claude:'/engineering-ui'};
   for(const scenario of keys){
@@ -75,6 +122,9 @@ try{
     assert.doesNotMatch(api.documentText(p,true),/vCenter|Графит/i);
     const sc=api.profiles[scenario];
     assert.equal(sc.states.length,sc.demo.length);assert.equal(sc.zones.length,4);
+    assert(sc.decision.endsWith('?')&&sc.resume.trim());
+    const strategy=[sc.decision,...sc.zones.map((z,i)=>api.zoneLabels[i]+' — '+z),sc.resume];
+    for(const item of strategy)assert(api.documentText(p).includes(item));
     for(const platform of ['web','desktop']){
       p.platform=platform;
       const checks=api.checks(p),ids=checks.map(c=>c[0]);
@@ -88,6 +138,7 @@ try{
         else assert(!doc.includes('engineering-ui'));
         for(const [id,,name,task,expected] of checks)assert((mode!=='test'||doc.includes(task))&&doc.includes(expected)&&doc.includes(name),id);
         for(const label of sc.copy)assert(doc.includes(label));
+        for(const item of strategy)assert(doc.includes(item));
         for(const value of Object.values(p.colors))assert(doc.includes(value));
         assert(doc.includes(api.modes[mode][1]));
         assert.deepEqual(p,api.validate(JSON.parse(JSON.stringify(p))));
@@ -117,7 +168,7 @@ try{
   const project=path.join(tmp,'Мой проект');fs.mkdirSync(project);
   for(const args of [['shared'],['all'],['opencode'],['all','--project',project],['opencode','--project',project]])check(0,'sh',['install.command',...args]);
   for(const dir of ['.agents/skills','.claude/skills','.config/opencode/skills','Мой проект/.agents/skills','Мой проект/.opencode/skills','Мой проект/.claude/skills']){
-    for(const file of ['SKILL.md','references/forms.md','references/colors.md','scripts/palette.js'])
+    for(const file of ['SKILL.md','references/forms.md','references/colors.md','references/modeling.md','references/typography.md','references/panels.md','references/workspace.md','scripts/palette.js','scripts/typography.js'])
       assert(fs.existsSync(path.join(tmp,dir,'engineering-ui',file)));
     check(0,process.execPath,[path.join(tmp,dir,'engineering-ui/scripts/run.js'),'palette','dark']);
   }

@@ -30,12 +30,21 @@
   }
   const current=()=>api.profiles[p.scenario];
   const title=()=>p.title.trim()||current().title;
+  function showStructure(id,sc){
+    const rows=sc.zones.map((line,i)=>{
+      const pair=make('div');
+      pair.append(make('dt',api.zoneLabels[i]),make('dd',line));
+      return pair;
+    });
+    by(id).replaceChildren(...rows);
+  }
   function plan(){
     text('fieldExample',current().copy[0]);text('actionExample',current().copy[1]);
     text('exampleHint',current().copy[2]);
     text('risk','Риск — '+current().risk.charAt(0).toLowerCase()+current().risk.slice(1));
     text('remedy',current().remedy);
-    current().zones.forEach((z,i)=>text('zone'+i,z));
+    text('decision',current().decision);
+    showStructure('structure',current());
     text('auditTitle',title()+' · '+current().label+' · '+api.platforms[p.platform][0]);
   }
   function showStep(n){
@@ -43,6 +52,64 @@
     all('#steps button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
     text('event',current().demo[step]);text('position',(n+1)+' / '+current().states.length);
   }
+  let caseKey;
+  function showCue(open){
+    by('cueToggle').setAttribute('aria-expanded',String(open));
+    by('cue').hidden=!open;
+    by('facts').classList.toggle('withCue',open);
+    text('cueToggle',open?'Скрыть изменения':'Показать изменения');
+  }
+  function snapshot(after){
+    const c=WorkspaceCases[caseKey];
+    by('before').setAttribute('aria-pressed',String(!after));
+    by('after').setAttribute('aria-pressed',String(after));
+    text('caseTime',c.times[Number(after)]);
+    by('facts').replaceChildren(...c.rows.map(([label,prior,next=prior])=>{
+      const row=make('tr'),key=make('th',label);
+      key.scope='row';
+      if(after && prior!==next)row.className='updated';
+      row.append(key,make('td',after?next:prior));
+      return row;
+    }));
+    by('intro').hidden=after;
+    by('answers').hidden=by('cueBox').hidden=!after;
+    showCue(false);
+    text('feedback','');
+    for(const b of all('#choices button'))b.removeAttribute('aria-pressed');
+    text('caseStatus',c.title+' · '+(after?'После перерыва':'До перерыва')+' · '+by('caseTime').textContent);
+  }
+  function showCase(key){
+    caseKey=key;
+    const c=WorkspaceCases[key],sc=api.profiles[key];
+    for(const b of all('[data-case]'))b.setAttribute('aria-pressed',String(b.dataset.case===key));
+    text('caseTitle',c.title);text('caseLabel',c.label);
+    text('caseTask',c.task);text('caseQuestion',sc.decision);
+    text('cue',c.cue);text('caseProbe',sc.resume);
+    showStructure('caseZones',sc);
+    by('rationale').open=false;
+    by('choices').replaceChildren(...c.options.map(([action,why],i)=>{
+      const choice=make('button',action);
+      choice.onclick=()=>{
+        for(const b of all('#choices button'))b.setAttribute('aria-pressed',String(b===choice));
+        const correct=i===c.correct;
+        by('feedback').className=correct?'confirmed':'warning';
+        text('feedback',(correct?'Верно. ':'Проверьте ещё раз. ')+why);
+      };
+      return choice;
+    }));
+    snapshot(false);
+  }
+  for(const [key,c] of Object.entries(WorkspaceCases)){
+    const b=make('button',c.name);
+    b.dataset.case=key;
+    b.onclick=()=>{if(caseKey!==key)showCase(key)};
+    by('cases').append(b);
+  }
+  by('openCase').onclick=()=>{go('workspace');showCase(p.scenario);by('before').focus()};
+  by('before').onclick=()=>{if(by('intro').hidden)snapshot(false)};
+  by('after').onclick=()=>{if(!by('intro').hidden)snapshot(true)};
+  by('resumeCase').onclick=()=>{snapshot(true);by('after').focus()};
+  by('cueToggle').onclick=()=>showCue(by('cue').hidden);
   function progress(){
     const s=api.summary(p),total=api.checks(p).length;
     text('navCount',(total-s.unknown)+'/'+total);
@@ -65,6 +132,7 @@
       const body=make('div',undefined,'checkBody'),desc=make('div'),entry=make('div'),status=make('select'),msg=make('textarea');
       const expected=make('p');expected.append(make('b','Ожидается. '),expect);
       desc.append(make('p',action),expected);
+      if(id==='U3')desc.append(make('p',current().resume,'hint'));
       const lab=make('label','Результат '+id);status.id='status-'+id;
       options(status,api.labels,r.status);lab.append(status);
       const obs=make('label','Наблюдение или основание '+id);msg.id='note-'+id;
@@ -98,6 +166,54 @@
     root.style.setProperty('--line',dark?'#37465C':'#D8E1EB');
     by('theme').setAttribute('aria-pressed',String(dark));
   }
+  // The comparison controls are temporary. Only an explicit profile goes into the project.
+  let pinned='console',swatch='project';
+  const fontKey=()=>p.typography||'system';
+  function applyType(target,key){
+    for(const role of Object.keys(api.fontRoles)){
+      target.style.setProperty('--type-'+role,api.typography[key][role]);
+    }
+  }
+  function compareFonts(){
+    const key=fontKey(),profile=api.typography[key];
+    text('typeNote',profile.note);text('typeName',profile.label);text('pinName',api.typography[pinned].label);
+    by('pinType').disabled=pinned===key;
+    for(const b of all('[data-font]'))b.setAttribute('aria-pressed',String(key===b.dataset.font));
+    for(const b of all('[data-swatch]'))b.setAttribute('aria-pressed',String(swatch===b.dataset.swatch));
+    for(const panel of all('.typePanel'))paint(panel,swatch==='project'?p.colors:api.palettes[swatch]);
+    applyType(by('pinnedType'),pinned);
+    applyType(by('projectType'),key);
+    applyType(by('specimen'),key);
+    by('fontRoles').replaceChildren();
+    for(const [role,label] of Object.entries(api.fontRoles)){
+      by('fontRoles').append(make('dt',label),make('dd',profile[role]));
+    }
+  }
+  for(const panel of all('.typePanel')){
+    panel.append(by('typeWindow').content.cloneNode(true));
+    const action=panel.querySelector('button');
+    action.onclick=()=>{
+      const open=action.getAttribute('aria-expanded')!=='true';
+      for(const more of all('.typePanel .typeMore'))more.hidden=!open;
+      for(const button of all('.typePanel button')){
+        button.setAttribute('aria-expanded',String(open));
+        button.textContent=open?'Скрыть параметры':'Показать параметры';
+      }
+    };
+  }
+  for(const [key,profile] of Object.entries(api.typography)){
+    const b=make('button',profile.label);
+    b.dataset.font=key;
+    b.onclick=()=>{
+      if(key===fontKey())return;
+      if(key==='system')delete p.typography;
+      else p.typography=key;
+      changed();compareFonts();
+    };
+    by('fontChoices').append(b);
+  }
+  by('pinType').onclick=()=>{pinned=fontKey();compareFonts()};
+  for(const b of all('[data-swatch]'))b.onclick=()=>{swatch=b.dataset.swatch;compareFonts()};
   function preview(){
     paint(by('specimen'),p.colors);
     const state=by('buttonState').value,confirming=state==='danger';
@@ -197,9 +313,12 @@
     }
     if(tab==='output')output();
     if(tab==='audit')filter();
+    if(tab==='fonts')compareFonts();
     window.scrollTo(0,0);return true;
   }
   function render(){
+    compareFonts();
+    showCase(p.scenario);
     for(const b of all('[data-domain]'))b.setAttribute('aria-pressed',String(b.dataset.domain===current().kind));
     const labels=list=>Object.fromEntries(Object.entries(list).map(([k,v])=>[k,v[0]]));
     const choices=Object.entries(api.profiles).filter(([,v])=>v.kind===current().kind).map(([k,v])=>[k,v.label]);
@@ -295,4 +414,10 @@
   window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
   theme(window.matchMedia?.('(prefers-color-scheme: dark)').matches||false);
   render();colors();
+  function openSection(){
+    const name=window.location.hash.slice(1);
+    if(['fonts','workspace'].includes(name))go(name);
+  }
+  openSection();
+  window.addEventListener('hashchange',openSection);
 })();

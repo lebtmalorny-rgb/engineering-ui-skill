@@ -504,7 +504,7 @@ html[data-layout=vc] .objectTitle>svg {color:var(--accentText)}
       <div><b>lab-a</b><small>Учебный проект</small></div>
     </div>
     <div class="layouts" role="group" aria-label="Компоновка">
-      <button data-layout-id="vc" aria-pressed="true">vCenter</button>
+      <button data-layout-id="vc" aria-pressed="true">Дерево</button>
       <button data-layout-id="blue" aria-pressed="false" title="Синий · таблица во всю ширину">Список</button>
       <button data-layout-id="graphite" aria-pressed="false" title="Графит · подробности о выбранной ВМ">Детали</button>
       <button data-layout-id="teal" aria-pressed="false" title="Бирюза · карточки ВМ">Карточки</button>
@@ -595,7 +595,7 @@ const fmt=(n,d=0)=>Number(n).toLocaleString('ru-RU',{maximumFractionDigits:d,min
 const clock=t=>new Date(t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
 const datestr=t=>new Date(t).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});
 const H=['compute-01','compute-02','compute-03','compute-04'];
-const titles={vc:'vCenter',blue:'Список',graphite:'Детали',teal:'Карточки'};
+const titles={vc:'Дерево',blue:'Список',graphite:'Детали',teal:'Карточки'};
 const themes={light:'Светлая тема',dark:'Тёмная тема',graphite:'Тёмная тема «Графит»'};
 const stats={all:'Все',run:'Работают',off:'Остановлены',fail:'Ошибка',pending:'Нет ответа'};
 const labels={run:'Работает',off:'Остановлена',fail:'Ошибка',pending:'Нет ответа'};
