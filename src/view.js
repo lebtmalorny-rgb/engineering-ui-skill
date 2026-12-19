@@ -214,6 +214,115 @@
   }
   by('pinType').onclick=()=>{pinned=fontKey();compareFonts()};
   for(const b of all('[data-swatch]'))b.onclick=()=>{swatch=b.dataset.swatch;compareFonts()};
+  // Window presets and data scales share the actual plot background. The latter are opt-in.
+  const quick=['sea','graphite','irisLight','irisDark','sandLight','sandDark'];
+  for(const key of quick){
+    const button=make('button'),strip=make('span',undefined,'chips');
+    strip.setAttribute('aria-hidden','true');
+    for(const name of ['canvas','bg','ink','primary','focus']){
+      const chip=make('span');
+      chip.style.backgroundColor=api.palettes[key][name];
+      strip.append(chip);
+    }
+    button.dataset.preset=key;
+    button.append(strip,make('span',api.palette.titles[key]));
+    button.onclick=()=>{
+      if(api.preset(p)===key&&!invalid())return;
+      by('preset').value=key;
+      by('preset').onchange();
+    };
+    by('quickPalettes').append(button);
+  }
+  function colorView(id){
+    for(const b of all('[data-color-view]')){
+      const selected=b.dataset.colorView===id;
+      b.setAttribute('aria-pressed',String(selected));
+      by(b.dataset.colorView).hidden=!selected;
+    }
+  }
+  for(const b of all('[data-color-view]'))b.onclick=()=>colorView(b.dataset.colorView);
+  let scaleKey='lines';
+  const series=[
+    ['Узел A','●','',[32,55,45,65,86]],
+    ['Узел B','■','11 6',[74,64,70,48,53]],
+    ['Узел C','▲','3 5',[14,25,19,35,27]]
+  ];
+  function svg(tag,attrs){
+    const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+    return el;
+  }
+  function traces(colors){
+    const plot=by('traces'),labels=by('seriesLabels');
+    plot.replaceChildren();labels.replaceChildren();
+    series.forEach(([name,symbol,dash,values],i)=>{
+      const color=colors[i],points=values.map((v,j)=>[20+95*j,138-1.28*v]);
+      const line=svg('polyline',{points:points.map(p=>p.join(',')).join(' '),stroke:color});
+      if(dash)line.setAttribute('stroke-dasharray',dash);
+      plot.append(line);
+      for(const [x,y] of points){
+        const marker=i===0?svg('circle',{cx:x,cy:y,r:5}):i===1?
+          svg('rect',{x:x-5,y:y-5,width:10,height:10}):
+          svg('path',{d:'M'+x+' '+(y-7)+'l6 12h-12Z'});
+        marker.setAttribute('fill',color);
+        plot.append(marker);
+      }
+      const label=make('span'),icon=make('b',symbol);
+      icon.style.color=color;
+      label.append(icon,' '+name+' · '+values[values.length-1]+' %');
+      labels.append(label);
+    });
+  }
+  function scalePreview(){
+    const s=api.dataScale(p,scaleKey),lines=scaleKey==='lines',levels=scaleKey==='levels';
+    const area=by('plotSample');
+    paint(area,p.colors);
+    for(const b of all('[data-scale]'))b.setAttribute('aria-pressed',String(b.dataset.scale===scaleKey));
+    by('includeScale').checked=!!p.dataPalette;
+    by('linePlot').hidden=!lines;
+    by('bandPlot').hidden=lines;
+    text('plotTitle',lines||levels?'Загрузка ЦП, %':'Отклонение от задания, °C');
+    text('scaleNote',lines?'Показаны значения на 16:00. Цвета линий подобраны под фон окна.':s.note);
+    const score=by('lineScore');
+    score.hidden=!lines;
+    if(lines){
+      traces(s.colors);
+      score.className=s.pass?'hint':'warning';
+      score.textContent=(s.pass?'Минимальный контраст линий':'Ниже 3:1 · подберите другой фон')+' — '+api.score(s.ratio);
+    }else{
+      const stops=levels?['0 %','50 %','100 %']:['−5 °C','0 °C','+5 °C'];
+      by('scaleTicks').replaceChildren(...stops.map(v=>make('b',v)));
+      by('band').replaceChildren(...s.colors.map(c=>{
+        const chip=make('span');chip.style.backgroundColor=c;return chip;
+      }));
+    }
+    const entries=by('scaleEntries');
+    entries.replaceChildren();
+    entries.append(make('p',lines?'Учебные отсчёты с 12 до 16 ч, шаг 1 ч.':'Учебный диапазон. В проекте задайте свои границы и единицы.','hint'));
+    s.colors.forEach((color,i)=>{
+      const row=make('div'),chip=make('i');
+      const val=lines?series[i][1]+' '+series[i][0]+' · '+series[i][3].join(' / ')+' %':
+        levels?String(i*12.5).replace('.',',')+' %':(i>5?'+':'')+String(i-5).replace('-','−')+' °C';
+      chip.style.backgroundColor=color;
+      row.append(chip,make('span',val),make('code',color));entries.append(row);
+    });
+  }
+  for(const [key,s] of Object.entries(api.palette.scales)){
+    const button=make('button',s.label);
+    button.dataset.scale=key;
+    button.onclick=()=>{
+      if(scaleKey===key)return;
+      scaleKey=key;
+      if(p.dataPalette){p.dataPalette=key;changed()}
+      scalePreview();
+    };
+    by('scaleChoices').append(button);
+  }
+  by('includeScale').onchange=()=>{
+    if(by('includeScale').checked)p.dataPalette=scaleKey;
+    else delete p.dataPalette;
+    changed();
+  };
   function preview(){
     paint(by('specimen'),p.colors);
     const state=by('buttonState').value,confirming=state==='danger';
@@ -232,7 +341,11 @@
       row.append(name,make('b',(c.pass?'✓ ':'Ниже порога · ')+api.score(c.ratio)+' / '+api.threshold(c.min),c.pass?'good':'bad'));
       holder.append(row);
     }
-    by('preset').value=api.preset(p);
+    const key=api.preset(p);
+    by('preset').value=key;
+    for(const button of all('[data-preset]'))button.setAttribute('aria-pressed',String(key===button.dataset.preset));
+    text('paletteNote',api.palette.origins[key]||'Палитра меняет образец и отчёт. Тема конструктора выбирается отдельно.');
+    scalePreview();
     const reference=api.palette.referenceThemes[by('preset').value];
     by('vmExample').hidden=!reference;
     if(reference)by('vmExample').href='examples/vm-panel.html#vc-'+reference+'-vm';
@@ -245,7 +358,7 @@
   function verifyDraft(){
     const field=invalid();
     if(!field)return true;
-    go('palette');field.closest('details').open=true;field.onchange();field.focus();
+    go('palette');colorView('uiSample');field.closest('details').open=true;field.onchange();field.focus();
     return false;
   }
   function colors(){
@@ -314,6 +427,7 @@
     if(tab==='output')output();
     if(tab==='audit')filter();
     if(tab==='fonts')compareFonts();
+    if(tab==='palette')scalePreview();
     window.scrollTo(0,0);return true;
   }
   function render(){
@@ -373,7 +487,7 @@
   };
   by('reset').onclick=()=>{
     if(dirty && !confirm('Открыть чистый проект? Несохранённые изменения будут потеряны.'))return;
-    p=api.fresh();changed(false);render();colors();by('walk').open=false;go('plan');by('title').focus();
+    p=api.fresh();scaleKey='lines';colorView('uiSample');changed(false);render();colors();by('walk').open=false;go('plan');by('title').focus();
   };
   function download(value,ext,type){
     const a=make('a');
@@ -396,7 +510,7 @@
       const source=JSON.parse(await file.text());
       const next=api.validate(source);
       if(dirty && !confirm('Заменить проект в этой вкладке данными из файла?'))return;
-      p=next;changed(false);render();colors();by('walk').open=false;go('plan');
+      p=next;scaleKey=p.dataPalette||'lines';colorView(p.dataPalette?'scales':'uiSample');changed(false);render();colors();by('walk').open=false;go('plan');
       note(source.version===1?'Проект версии 1 открыт. Новые цвета подобраны по фону. При сохранении будет создан JSON версии 2.':'Проект открыт.');
     }catch(e){note('Не удалось прочитать проект. Проверьте формат JSON версии 1 или 2 и размер до 200 КБ.',true)}
   };
@@ -417,6 +531,9 @@
   function openSection(){
     const name=window.location.hash.slice(1);
     if(['fonts','workspace'].includes(name))go(name);
+    if(name==='palette'||name==='scales'){
+      go('palette');colorView(name==='scales'?'scales':'uiSample');
+    }
   }
   openSection();
   window.addEventListener('hashchange',openSection);

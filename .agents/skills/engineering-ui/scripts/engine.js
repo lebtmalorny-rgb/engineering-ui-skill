@@ -64,6 +64,10 @@ const EngineeringUI = (() => {
       p.colors={...(contrast('#FFFFFF',bg)>contrast('#000000',bg)?palettes.dark:palettes.light)};
       for(const k of ['bg','normal','warn','error'])p.colors[k]=hex(data.colors[k]);
     }else{
+      if(own(data,'dataPalette')){
+        insist(typeof data.dataPalette==='string'&&own(palette.scales,data.dataPalette),'Неизвестная цветовая шкала');
+        p.dataPalette=data.dataPalette;
+      }
       if(own(data,'typography')){
         insist(own(typography,data.typography),'Неизвестный вариант шрифтов');
         if(data.typography!=='system')p.typography=data.typography;
@@ -101,6 +105,29 @@ const EngineeringUI = (() => {
   }
   const score=v=>v.toFixed(3).replace('.',',')+':1';
   const threshold=v=>String(v).replace('.',',')+':1';
+  function dataScale(p,key=p.dataPalette){
+    insist(typeof key==='string'&&own(palette.scales,key),'Неизвестная цветовая шкала');
+    const {label,note,colors,onDark}=palette.scales[key];
+    if(!onDark)return {label,note,colors};
+    // Compare both subsets on the actual plot background, including custom projects.
+    const minimum=set=>Math.min(...set.map(c=>contrast(c,p.colors.bg)));
+    const chosen=minimum(onDark)>minimum(colors)?onDark:colors;
+    const ratio=minimum(chosen);
+    return {label,note,colors:chosen,ratio,pass:ratio>=3};
+  }
+  function scaleText(p){
+    const s=dataScale(p);
+    const rows=['## Цвета данных · '+s.label,''];
+    if(p.dataPalette==='lines'){
+      const strokes=['сплошная с кругом','штриховая с квадратом','пунктир с треугольником'];
+      rows.push(...s.colors.map((c,i)=>'- '+c+' · '+strokes[i]),'',s.note);
+      rows.push('',(s.pass?'Минимальный контраст линий':'Ниже 3:1 · пересмотри цвета линий')+
+        ' на фоне '+p.colors.bg+' — '+score(s.ratio)+'. Проверь пересечения и пропуски отдельно.');
+    }else{
+      rows.push(s.colors.join(' → '),'',s.note,'','Цвета приведены по порядку. Подпиши значения отдельно от заливки. Покажи отсутствие данных самостоятельной меткой.');
+    }
+    return rows.join('\n');
+  }
   const guidance=[
     'Сначала покажи объект, актуальное состояние и ближайшее действие. Раздели ввод, проверку и выполнение. Для команды используй глагол с объектом.',
     'Оставь у полей постоянные подписи, единицы и нужные до ввода ограничения. Ошибка рядом с полем объясняет исправление и сохраняет ввод. Убери повторы заголовков и описания очевидных действий. Оставь существенные последствия на виду.',
@@ -136,6 +163,7 @@ const EngineeringUI = (() => {
       '- Контекст или поле — «'+field+'»','- Рядом с действием — «'+hint+'»',
       '- Кнопка — «'+command+'»','- Обратная связь — «'+feedback+'»',
       '','## Палитра · '+(palette.titles[colorSet]||'Свои цвета'),'',
+      ...(palette.origins[colorSet]?['Ориентир для сравнения на основе опубликованных шкал. '+palette.origins[colorSet],'']:[]),
       ...(palette.referenceThemes[colorSet]?['Палитра служит ориентиром для цвета. Компоновка зависит от задачи пользователя и компонентов продукта.','']:[]),
       'Ориентиры для веба — 4,5:1 для обычного текста и 3:1 для существенных нетекстовых признаков. Сравнение без округления. Проверены пары образца, фактическую вёрстку нужно проверить отдельно.','');
     if(prompt){
@@ -147,6 +175,7 @@ const EngineeringUI = (() => {
       out.push('| Элемент | Цвет | Фон | Контраст | Порог | Итог |','|---|---|---|---|---|---|',
         ...pairs.map(c=>'| '+[c.name,c.fg,c.bg,score(c.ratio),threshold(c.min),c.pass?'Достигнут':'Ниже порога'].join(' | ')+' |'));
     }
+    if(p.dataPalette)out.push('',scaleText(p));
     if(p.typography){
       const font=typography[p.typography];
       out.push('','## Шрифты · '+font.label,'',font.note,
@@ -171,6 +200,6 @@ const EngineeringUI = (() => {
     if(prompt)out.push('','Отдели проверенное от допущений. Примеры и расчёт контраста не подтверждают удобство реальной программы.');
     return out.join('\n')+'\n';
   }
-  return {profiles,zoneLabels,modes,clients,platforms,labels,palettes,palette,typography,fontRoles,preset,colors,contrast,score,threshold,hex,checks,review,summary,validate,fresh,documentText};
+  return {profiles,zoneLabels,modes,clients,platforms,labels,palettes,palette,typography,fontRoles,preset,colors,contrast,score,threshold,hex,checks,review,summary,validate,fresh,documentText,dataScale,scaleText};
 })();
 if(typeof module!=='undefined')module.exports=EngineeringUI;

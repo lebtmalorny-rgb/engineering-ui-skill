@@ -21,6 +21,7 @@ const faces=fontFiles.map(([dir,name,file,weight])=>{
   return '@font-face{font-family:"'+name+'";font-weight:'+weight+';font-display:swap;src:url(data:font/'+ext+';base64,'+data+')}';
 });
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+html=html.replace('<!-- scale licenses -->',()=>escape(read(scripts+'NOTICE-colors.txt')));
 html=html.replace('/* fonts */',()=>faces.join('\n')).replace('<!-- licenses -->',()=>
   [...licenses].map(([name,license])=>'<details><summary>'+name+'</summary><pre lang="en">'+escape(license)+'</pre></details>').join('\n'));
 for(const [id,path] of Object.entries({theme:'theme.css',palette:scripts+'palette.js',typography:scripts+'typography.js',catalog:scripts+'catalog.js',engine:scripts+'engine.js',workspace:'workspace.js',view:'view.js'})){

@@ -119,17 +119,23 @@
     <p class="hint">P0 — опасная ошибка, P1 — существенный барьер, P2 — лишняя нагрузка.</p>
   </section>
   <section id="palette" hidden>
-    <div class="heading"><div><h1>Цвета проекта</h1><p>Палитра меняет образец и отчёт. Тема конструктора выбирается отдельно.</p></div><button class="link" data-go="output" data-format="md">Открыть отчёт</button></div>
+    <div class="heading"><h1>Цвета проекта</h1><button class="link" data-go="output" data-format="md">Открыть отчёт</button></div>
     <div class="split paletteGrid">
       <div class="card">
-        <label for="preset">Палитра</label><select id="preset"></select>
+        <h2>Готовые палитры</h2>
+        <div id="quickPalettes" role="group" aria-label="Быстрый выбор палитры"></div>
+        <label for="preset">Все палитры</label><select id="preset"></select>
+        <p id="paletteNote" class="hint" role="status"></p>
         <p class="hint"><a class="link" id="vmExample" hidden target="_blank" rel="noopener">Посмотреть на примере ВМ ↗</a></p>
-        <p id="hexHint" class="hint">Формат #RRGGBB</p>
-        <div id="colors"></div>
       </div>
-      <div class="card">
-        <div class="heading"><h2>Образец окна</h2><label class="compact">Состояние<select id="buttonState"><option value="primary">Основная кнопка</option><option value="hover">Наведение</option><option value="pressed">Нажатие</option><option value="danger">Удаление</option></select></label></div>
+      <div class="card colorPreview">
+        <div class="segment" id="colorViews" role="group" aria-label="Образец палитры">
+          <button data-color-view="uiSample" aria-pressed="true">Окно и кнопки</button>
+          <button data-color-view="scales" aria-pressed="false">Графики и шкалы</button>
+        </div>
         <p id="invalidColors" class="errorText" role="status"></p>
+        <div id="uiSample">
+        <div class="heading"><h2>Образец окна</h2><label class="compact">Состояние<select id="buttonState"><option value="primary">Основная кнопка</option><option value="hover">Наведение</option><option value="pressed">Нажатие</option><option value="danger">Удаление</option></select></label></div>
         <div id="specimen" role="img" aria-label="Образец окна. Поле с фокусом, выбранная строка, кнопки и статусы.">
           <b>Рабочий стол</b>
           <div class="window">
@@ -147,6 +153,43 @@
         </div>
         <details id="contrasts"><summary id="pairSummary"></summary><div id="pairs"></div></details>
         <p class="hint">Обычный текст от 4,5:1. Значимые границы и метки от 3:1. Сравнение до округления по WCAG 2.2 AA.</p>
+        </div>
+        <div id="scales" hidden>
+          <div id="scaleChoices" role="group" aria-label="Цвета данных" class="row"></div>
+          <div id="plotSample">
+            <h2 id="plotTitle"></h2>
+            <div id="linePlot">
+              <div class="chartAxes" aria-hidden="true">
+                <div class="plotLevels"><span>100</span><span>50</span><span>0</span></div>
+                <svg viewBox="0 0 420 148" focusable="false" fill="none">
+                  <path d="M10 10H410M10 74H410" stroke="var(--edge)" stroke-opacity=".5" stroke-dasharray="2 4"/>
+                  <path d="M10 10V138H410" stroke="var(--edge)" stroke-width="1.5"/>
+                  <g id="traces" stroke-width="3.5" stroke-linejoin="round"></g>
+                </svg>
+                <div class="plotTimes"><span>12:00</span><span>14:00</span><span>16:00</span></div>
+              </div>
+              <div id="seriesLabels"></div>
+            </div>
+            <div id="bandPlot" hidden>
+              <div id="band" aria-hidden="true"></div>
+              <div id="scaleTicks"></div>
+              <div id="missingValue"><span aria-hidden="true"></span>Нет данных</div>
+            </div>
+          </div>
+          <p id="scaleNote"></p>
+          <p id="lineScore" role="status"></p>
+          <label class="include"><input type="checkbox" id="includeScale">Включить шкалу в проект и отчёт</label>
+          <details id="scaleDetails"><summary>Значения и цвета</summary><div id="scaleEntries"></div></details>
+        </div>
+        <div class="paletteSources">
+          <a href="research/index.html#colorrefs" target="_blank" rel="noopener">Откуда взяты цвета ↗</a>
+          <details class="fontInfo"><summary>Лицензии</summary><pre lang="en"><!-- scale licenses --></pre></details>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Свои цвета</h2>
+        <p class="hint" id="hexHint">Нажмите на цвет или введите #RRGGBB.</p>
+        <div id="colors"></div>
       </div>
     </div>
   </section>

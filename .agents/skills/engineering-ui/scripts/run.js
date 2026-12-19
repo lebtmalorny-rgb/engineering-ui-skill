@@ -3,10 +3,15 @@
 const fs=require('node:fs');
 const api=require('./engine.js');
 function run([cmd,arg,extra,...tail]){
-  const help='node run.js list | palette '+Object.keys(api.palettes).join('|')+' | spec SCENARIO [TITLE] | report PROJECT.json | prompt PROJECT.json [codex|opencode|claude|plain] | contrast "#RRGGBB" "#RRGGBB"';
+  const help='node run.js list | palette '+Object.keys(api.palettes).join('|')+' | scale lines|levels|deviation [PALETTE] | spec SCENARIO [TITLE] | report PROJECT.json | prompt PROJECT.json [codex|opencode|claude|plain] | contrast "#RRGGBB" "#RRGGBB"';
   if(!cmd||cmd==='--help')return help;
   if(tail.length)throw Error(help);
   if(cmd==='list' && !arg)return Object.entries(api.profiles).map(([key,v])=>key+' · '+v.label).join('\n');
+  if(cmd==='scale'&&arg){
+    const theme=extra||'light';
+    if(!Object.hasOwn(api.palettes,theme))throw Error(help);
+    return api.scaleText({colors:api.palettes[theme],dataPalette:arg});
+  }
   if(cmd==='palette' && arg && !extra){
     // Keep earlier command lines working without advertising legacy names.
     if(arg==='vcLight')arg='steelLight';

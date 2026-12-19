@@ -22,8 +22,9 @@ try{
   assert(api.contrast('#767676','#FFFFFF')>4.5);
   assert(api.contrast('#777777','#FFFFFF')<4.5);
   assert.equal(api.contrast('#FF0000','#FFFFFF').toFixed(4),'3.9985');
-  const references=['steelLight','steelDark','graphite'];
-  for(const key of ['light','dark','teal',...references,'example']){
+  const additions=['sea','irisLight','irisDark','sandLight','sandDark'];
+  const references=['steelLight','steelDark','graphite',...additions];
+  for(const key of Object.keys(api.palettes)){
     assert(api.palettes[key] && api.palette.titles[key],key);
     const colors=api.palettes[key],pairs=api.colors({...api.fresh(),colors}),bad=pairs.filter(c=>!c.pass);
     assert.equal(Object.keys(colors).length,16);
@@ -40,15 +41,54 @@ try{
   }
   check(2,process.execPath,[cli,'palette','constructor']);
   const blank=api.fresh();
+  const chapter=fs.readFileSync(path.join(root,'research/13-palettes.md'),'utf8');
+  const documentedRoles=chapter.split('\n').filter(s=>s.startsWith('|')&&(s.match(/#[\dA-F]{6}/g)||[]).length===5);
+  assert.deepEqual(documentedRoles.map(row=>row.match(/#[\dA-F]{6}/g)),
+    Object.keys(api.palette.names).map(role=>additions.map(key=>api.palettes[key][role])));
+  for(const key of additions){
+    assert(api.palette.origins[key]);
+    assert(Object.hasOwn(api.palettes,key));
+    const p={...blank,colors:api.palettes[key]};
+    assert(api.documentText(p,true).includes(api.palette.origins[key]));
+    assert(api.colors(p).every(c=>c.pass));
+  }
+  assert(api.contrast('#AB6400','#FCFCFD')<4.5);
+  assert.equal(api.palettes.sandLight.warn,'#A05D00');
+  for(const name of ['lines','levels','deviation']){
+    for(const theme of Object.keys(api.palettes)){
+      const p=api.validate({...blank,colors:api.palettes[theme],dataPalette:name});
+      const scale=api.dataScale(p);
+      assert.equal(scale.colors.length,{lines:3,levels:9,deviation:11}[name]);
+      const command=check(0,process.execPath,[cli,'scale',name,theme]);
+      assert(command.includes(scale.label));
+      for(const c of scale.colors){
+        assert.equal(api.hex(c),c);
+        assert(chapter.includes(c));
+        assert(api.documentText(p).includes(c)&&api.documentText(p,true).includes(c)&&command.includes(c));
+        if(name==='lines')assert(api.contrast(c,p.colors.bg)>=3,theme+' '+c);
+      }
+    }
+  }
+  assert.deepEqual(api.dataScale({...blank,dataPalette:'levels'}).colors.slice(0,2),['#00204C','#06366E']);
+  assert.equal(api.dataScale({...blank,dataPalette:'deviation'}).colors[5],'#EAECCC');
+  assert(!api.documentText(blank).includes('## Цвета данных'));
+  for(const invalid of ['','constructor','__proto__',null,true,[],{}]){
+    assert.throws(()=>api.validate({...blank,dataPalette:invalid}),/шкал/);
+  }
+  for(const [name,theme] of [['bad','dark'],['lines','__proto__']])check(2,process.execPath,[cli,'scale',name,theme]);
+  const gray={...blank,colors:{...blank.colors,bg:'#777777'},dataPalette:'lines'};
+  assert(!api.dataScale(gray).pass);
+  assert(api.documentText(gray,true).includes('Ниже 3:1'));
   // Product research stays separate from reusable guidance, labels and generated text.
-  const branded=/vcenter|vsphere|vmware|autodesk|\bfusion\b|matlab|simulink|ui[ -]ux[ -]pro[ -]max|cloudscape|carbondesignsystem/i;
+  const branded=/vcenter|vsphere|vmware|autodesk|\bfusion\b|matlab|simulink|ui[ -]ux[ -]pro[ -]max|cloudscape|carbondesignsystem|radix[ -]?(ui|colors)|uswds/i;
   const skill=path.join(root,'.agents/skills/engineering-ui');
   for(const file of ['SKILL.md','agents/openai.yaml',...fs.readdirSync(path.join(skill,'references')).map(f=>'references/'+f),...fs.readdirSync(path.join(skill,'scripts')).map(f=>'scripts/'+f)]){
     assert.doesNotMatch(fs.readFileSync(path.join(skill,file),'utf8'),branded,file);
   }
   assert.doesNotMatch(fs.readFileSync(path.join(root,'examples/vm-panel.html'),'utf8'),branded);
   const html=fs.readFileSync(path.join(root,'start.html'),'utf8');
-  // Legal notices retain the names of the authors of third-party fonts.
+  // Legal notices retain attribution for fonts and color tables.
+  assert(html.includes(fs.readFileSync(path.join(skill,'scripts/NOTICE-colors.txt'),'utf8').trim().replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')));
   assert.doesNotMatch(html.replace(/<pre lang="en">[\s\S]*?<\/pre>/g,'').replace(/data:font\/\w+;base64,[\w+/=]+/g,''),branded);
   assert(html.includes("font-src data:;") && html.includes("connect-src 'none'"));
   const embedded=[...html.matchAll(/data:font\/\w+;base64,([\w+/=]+)/g)].map(m=>m[1]);
@@ -168,9 +208,10 @@ try{
   const project=path.join(tmp,'Мой проект');fs.mkdirSync(project);
   for(const args of [['shared'],['all'],['opencode'],['all','--project',project],['opencode','--project',project]])check(0,'sh',['install.command',...args]);
   for(const dir of ['.agents/skills','.claude/skills','.config/opencode/skills','Мой проект/.agents/skills','Мой проект/.opencode/skills','Мой проект/.claude/skills']){
-    for(const file of ['SKILL.md','references/forms.md','references/colors.md','references/modeling.md','references/typography.md','references/panels.md','references/workspace.md','scripts/palette.js','scripts/typography.js'])
+    for(const file of ['SKILL.md','references/forms.md','references/colors.md','references/modeling.md','references/typography.md','references/panels.md','references/workspace.md','scripts/palette.js','scripts/NOTICE-colors.txt','scripts/typography.js'])
       assert(fs.existsSync(path.join(tmp,dir,'engineering-ui',file)));
     check(0,process.execPath,[path.join(tmp,dir,'engineering-ui/scripts/run.js'),'palette','dark']);
+    check(0,process.execPath,[path.join(tmp,dir,'engineering-ui/scripts/run.js'),'scale','lines','irisDark']);
   }
   const custom=path.join(tmp,'.agents/skills/engineering-ui/SKILL.md');
   fs.writeFileSync(custom,'LOCAL');check(1,'sh',['install.command']);assert.equal(fs.readFileSync(custom,'utf8'),'LOCAL');

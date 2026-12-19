@@ -4,9 +4,9 @@ import re
 root=Path(__file__).resolve().parent
 research=root.parent / "research"
 md=MarkdownIt('commonmark',{'html':False}).enable('table')
-files=['README.md','03-engineering-ui.md','01-skills.md','02-ergonomics.md','04-evaluation.md','05-forms-and-actions.md','06-colors.md','07-modeling.md','08-industrial.md','09-typography.md','10-literature.md','11-bibliography.md','12-workspace.md']
-keys=['overview','work','skills','science','tests','forms','palette','modeling','industrial','typography','literature','bibliography','focus']
-chapters=['Обзор','Рабочее место','Навыки и AI','Эргономика','Испытания','Формы и текст','Цвет и состояния','Модели и графики','Панели и приборы','Шрифты и цифры','Обзор литературы','Библиография','Внимание оператора']
+files=['README.md','03-engineering-ui.md','01-skills.md','02-ergonomics.md','04-evaluation.md','05-forms-and-actions.md','06-colors.md','07-modeling.md','08-industrial.md','09-typography.md','10-literature.md','11-bibliography.md','12-workspace.md','13-palettes.md']
+keys=['overview','work','skills','science','tests','forms','palette','modeling','industrial','typography','literature','bibliography','focus','colorrefs']
+chapters=['Обзор','Рабочее место','Навыки и AI','Эргономика','Испытания','Формы и текст','Цвет и состояния','Модели и графики','Панели и приборы','Шрифты и цифры','Обзор литературы','Библиография','Внимание оператора','Готовые палитры']
 special={'Три готовые палитры':'schemes','Разбор конструктора Engineering UI':'constructor','Две формы в работе':'interactive','А. Консоль системного администратора':'admin','Б. Инженерная расчётная программа':'calc','UI UX Pro Max для инженерных программ':'promax','Сравнение AI-скиллов':'catalog','Проверка одной рекомендации на числах':'colors','Как принимать решения при противоречиях':'decisions','Разобранный пример. Массовая остановка виртуальных машин':'vm','Разобранный пример. Диаметр в миллиметрах, длина в метрах':'volume'}
 nav=[]
 main=[]
@@ -34,6 +34,8 @@ for idx,(f,k,c) in enumerate(zip(files,keys,chapters)):
         fragment=fragment.replace(f'href="{fname}"',f'href="#{key}"')
     if idx==0:
         fragment=fragment.replace('<h2 id="overview-1">','''<nav class="paths" aria-label="Разделы по задачам">
+<a href="#colorrefs"><em>Готовые палитры</em>Откуда взяты цвета</a>
+<a href="../start.html#palette"><em>Сравнить цвета</em>Окна, кнопки и графики</a>
 <a href="#focus"><em>Внимание оператора</em>Какие данные оставить на виду</a>
 <a href="../start.html#workspace"><em>После перерыва</em>Шесть учебных ситуаций</a>
 <a href="#bibliography"><em>Библиография</em>Список литературы</a>
@@ -51,7 +53,7 @@ for idx,(f,k,c) in enumerate(zip(files,keys,chapters)):
 <a href="#catalog"><em>Инструкции для ИИ</em>19 скиллов</a>
 <a href="#tests"><em>Практика</em>12 контрольных задач</a>
 </nav><h2 id="overview-1">''')
-    if k in ('skills','palette'):
+    if k in ('skills','palette','colorrefs'):
         for color in set(re.findall(r'<code>#([0-9A-F]{6})</code>',fragment)):
             fragment=fragment.replace(f'<code>#{color}</code>',f'<code class="swatch"><i aria-hidden="true" style="background:#{color}"></i>#{color}</code>')
     num=f'{idx:02d}'
@@ -75,6 +77,6 @@ template='''<!doctype html>
 <div class="asideTitle">Инженерные<br>интерфейсы</div>
 <nav aria-label="Разделы исследования">'''+''.join(nav)+'''</nav>
 <div class="meta">Ключевые примеры</div>
-<nav aria-label="Быстрые переходы" class="quick"><a href="../start.html#workspace">Возврат к работе</a><a href="forms-lab.html">Сравнить две формы</a><a href="#schemes">Три палитры</a><a href="#vm">Массовая операция</a><a href="#volume">Проверка расчёта</a><a href="../start.html#fonts">Сравнить шрифты</a><a href="#colors">Контраст статусов</a><a href="#catalog">19 AI-скиллов</a></nav>
+<nav aria-label="Быстрые переходы" class="quick"><a href="../start.html#workspace">Возврат к работе</a><a href="forms-lab.html">Сравнить две формы</a><a href="#colorrefs">Палитры и шкалы</a><a href="#vm">Массовая операция</a><a href="#volume">Проверка расчёта</a><a href="../start.html#fonts">Сравнить шрифты</a><a href="#colors">Контраст статусов</a><a href="#catalog">19 AI-скиллов</a></nav>
 </aside><main>'''+''.join(main)+'''</main></div></body></html>'''
 (research/'index.html').write_text(template,encoding='utf-8')

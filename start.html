@@ -111,6 +111,42 @@ summary{padding:12px 3px;color:var(--primary);font-weight:600;line-height:1.4;mi
 .check label:first-child,.paletteGrid label:first-child,.compact{margin-top:0}
 .check label+label{margin-top:10px}
 #colors{margin-top:15px}
+#quickPalettes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:15px 0}
+#quickPalettes button{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;text-align:left;padding:9px 10px;font-size:.91rem}
+.chips{display:grid;grid-template-columns:2fr 1fr 1fr 2fr 1fr;border-radius:5px;overflow:hidden;border:1px solid var(--line);height:24px}
+#quickPalettes [aria-pressed=true],#scaleChoices [aria-pressed=true]{border-color:var(--primary);background:var(--selected);box-shadow:inset 0 -3px var(--primary)}
+#quickPalettes [aria-pressed=true]>span:last-child::before,#scaleChoices [aria-pressed=true]::before{content:"✓ "}
+#colorViews{margin-bottom:20px}
+.paletteSources{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin-top:16px;border-top:1px solid var(--line);padding-top:8px;font-size:.91rem}
+.paletteSources a{color:var(--primary)}
+.paletteSources .fontInfo{margin:0;border:0;min-width:0}
+.paletteSources .fontInfo[open]{width:100%}
+.paletteSources pre{overflow-wrap:anywhere;font-size:.84rem}
+#scaleChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#scaleChoices button{padding-inline:3px}
+#plotSample{background:var(--bg);color:var(--ink);border-radius:8px;border:1px solid var(--edge);padding:18px;margin:18px 0 12px}
+.chartAxes{display:grid;grid-template-columns:auto minmax(0,1fr);margin-block:16px;font-size:.88rem;color:var(--sub)}
+.chartAxes svg{display:block;width:100%}
+.plotLevels{position:relative;display:grid;align-items:center;text-align:right;min-width:3ch}
+.plotLevels span:first-child,.plotLevels span:last-child{position:absolute;right:0;transform:translateY(-50%)}
+.plotLevels span:first-child{top:6.76%}
+.plotLevels span:last-child{top:93.24%}
+.plotTimes{grid-column:2;display:flex;justify-content:space-between}
+#seriesLabels,#scaleTicks{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:.92rem}
+#seriesLabels b{font-size:1.1rem}
+#band{display:flex;gap:2px;margin:24px 0 8px}
+#band span{flex:1;height:52px;border:1px solid var(--edge)}
+#missingValue{margin-top:20px;display:flex;gap:9px;align-items:center;font-size:.94rem}
+#missingValue span{width:27px;height:19px;border:1px solid currentColor;background:repeating-linear-gradient(-45deg,transparent 0 4px,currentColor 4px 5px)}
+.include{display:flex;gap:10px;align-items:center;cursor:pointer;min-height:40px}
+.include input{min-height:0;height:20px;width:20px;flex:none;margin:0;accent-color:var(--primary)}
+#scaleDetails{margin-top:14px}
+#scaleEntries div{display:flex;gap:10px;align-items:center;font-size:.91rem;padding:8px 0;border-bottom:1px solid var(--line)}
+#scaleEntries i{width:22px;height:22px;border-radius:4px;border:1px solid var(--edge);flex:none}
+#scaleEntries code{margin-left:auto}
+@media(min-width:941px){.paletteGrid{grid-template-rows:auto 1fr}.colorPreview{grid-column:2;grid-row:1/3;position:sticky;top:10px}}
+@media(max-width:940px){.paletteGrid>.card:first-child{display:contents}#quickPalettes{margin:0}#quickPalettes button{padding:8px}#palette label[for=preset],#palette #paletteNote{margin-top:0}#palette p:has(>#vmExample[hidden]){display:none}}
+@media(max-width:520px){#quickPalettes{gap:6px}#quickPalettes button{font-size:.87rem}#scaleChoices{grid-template-columns:minmax(0,1fr)}#plotSample{padding:12px}#scaleTicks{font-size:.82rem}.paletteSources .fontInfo{width:100%}}
 .colorLine{flex-wrap:nowrap;gap:8px;margin:6px 0 10px}
 .colorLine label{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 7.1rem;align-items:center;gap:5px}
 .colorLine input{margin:0}
@@ -299,17 +335,23 @@ footer.wrap{padding:20px 0 27px}
     <p class="hint">P0 — опасная ошибка, P1 — существенный барьер, P2 — лишняя нагрузка.</p>
   </section>
   <section id="palette" hidden>
-    <div class="heading"><div><h1>Цвета проекта</h1><p>Палитра меняет образец и отчёт. Тема конструктора выбирается отдельно.</p></div><button class="link" data-go="output" data-format="md">Открыть отчёт</button></div>
+    <div class="heading"><h1>Цвета проекта</h1><button class="link" data-go="output" data-format="md">Открыть отчёт</button></div>
     <div class="split paletteGrid">
       <div class="card">
-        <label for="preset">Палитра</label><select id="preset"></select>
+        <h2>Готовые палитры</h2>
+        <div id="quickPalettes" role="group" aria-label="Быстрый выбор палитры"></div>
+        <label for="preset">Все палитры</label><select id="preset"></select>
+        <p id="paletteNote" class="hint" role="status"></p>
         <p class="hint"><a class="link" id="vmExample" hidden target="_blank" rel="noopener">Посмотреть на примере ВМ ↗</a></p>
-        <p id="hexHint" class="hint">Формат #RRGGBB</p>
-        <div id="colors"></div>
       </div>
-      <div class="card">
-        <div class="heading"><h2>Образец окна</h2><label class="compact">Состояние<select id="buttonState"><option value="primary">Основная кнопка</option><option value="hover">Наведение</option><option value="pressed">Нажатие</option><option value="danger">Удаление</option></select></label></div>
+      <div class="card colorPreview">
+        <div class="segment" id="colorViews" role="group" aria-label="Образец палитры">
+          <button data-color-view="uiSample" aria-pressed="true">Окно и кнопки</button>
+          <button data-color-view="scales" aria-pressed="false">Графики и шкалы</button>
+        </div>
         <p id="invalidColors" class="errorText" role="status"></p>
+        <div id="uiSample">
+        <div class="heading"><h2>Образец окна</h2><label class="compact">Состояние<select id="buttonState"><option value="primary">Основная кнопка</option><option value="hover">Наведение</option><option value="pressed">Нажатие</option><option value="danger">Удаление</option></select></label></div>
         <div id="specimen" role="img" aria-label="Образец окна. Поле с фокусом, выбранная строка, кнопки и статусы.">
           <b>Рабочий стол</b>
           <div class="window">
@@ -327,6 +369,119 @@ footer.wrap{padding:20px 0 27px}
         </div>
         <details id="contrasts"><summary id="pairSummary"></summary><div id="pairs"></div></details>
         <p class="hint">Обычный текст от 4,5:1. Значимые границы и метки от 3:1. Сравнение до округления по WCAG 2.2 AA.</p>
+        </div>
+        <div id="scales" hidden>
+          <div id="scaleChoices" role="group" aria-label="Цвета данных" class="row"></div>
+          <div id="plotSample">
+            <h2 id="plotTitle"></h2>
+            <div id="linePlot">
+              <div class="chartAxes" aria-hidden="true">
+                <div class="plotLevels"><span>100</span><span>50</span><span>0</span></div>
+                <svg viewBox="0 0 420 148" focusable="false" fill="none">
+                  <path d="M10 10H410M10 74H410" stroke="var(--edge)" stroke-opacity=".5" stroke-dasharray="2 4"/>
+                  <path d="M10 10V138H410" stroke="var(--edge)" stroke-width="1.5"/>
+                  <g id="traces" stroke-width="3.5" stroke-linejoin="round"></g>
+                </svg>
+                <div class="plotTimes"><span>12:00</span><span>14:00</span><span>16:00</span></div>
+              </div>
+              <div id="seriesLabels"></div>
+            </div>
+            <div id="bandPlot" hidden>
+              <div id="band" aria-hidden="true"></div>
+              <div id="scaleTicks"></div>
+              <div id="missingValue"><span aria-hidden="true"></span>Нет данных</div>
+            </div>
+          </div>
+          <p id="scaleNote"></p>
+          <p id="lineScore" role="status"></p>
+          <label class="include"><input type="checkbox" id="includeScale">Включить шкалу в проект и отчёт</label>
+          <details id="scaleDetails"><summary>Значения и цвета</summary><div id="scaleEntries"></div></details>
+        </div>
+        <div class="paletteSources">
+          <a href="research/index.html#colorrefs" target="_blank" rel="noopener">Откуда взяты цвета ↗</a>
+          <details class="fontInfo"><summary>Лицензии</summary><pre lang="en">Interface color scales
+
+MIT License
+
+Copyright (c) 2021-2022 Modulz
+Copyright (c) 2022-Present WorkOS
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Sequential color samples
+
+Copyright (c) 2017, Battelle Memorial Institute
+
+1.  Battelle Memorial Institute (hereinafter Battelle) hereby grants
+permission to any person or entity lawfully obtaining a copy of this software
+and associated documentation files (hereinafter “the Software”) to
+redistribute and use the Software in source and binary forms, with or without
+modification. Such person or entity may use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and may permit
+others to do so, subject to the following conditions:
+
++ Redistributions of source code must retain the above copyright notice, this
+list of conditions and the following disclaimers.
+
++ Redistributions in binary form must reproduce the above copyright notice,
+this list of conditions and the following disclaimer in the documentation
+and/or other materials provided with the distribution.
+
++ Other than as used herein, neither the name Battelle Memorial Institute or
+Battelle may be used in any form whatsoever without the express written
+consent of Battelle.
+
+2.  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
+THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL BATTELLE OR CONTRIBUTORS BE LIABLE FOR ANY
+DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+General disclaimer for use with OSS licenses
+
+This material was prepared as an account of work sponsored by an agency of the United States Government.  Neither the United States Government nor the United States Department of Energy, nor Battelle, nor any of their employees, nor any jurisdiction or organization that has cooperated in the development of these materials, makes any warranty, express or implied, or assumes any legal liability or responsibility for the accuracy, completeness, or usefulness or any information, apparatus, product, software, or process disclosed, or represents that its use would not infringe privately owned rights.
+
+Reference herein to any specific commercial product, process, or service by trade name, trademark, manufacturer, or otherwise does not necessarily constitute or imply its endorsement, recommendation, or favoring by the United States Government or any agency thereof, or Battelle Memorial Institute. The views and opinions of authors expressed herein do not necessarily state or reflect those of the United States Government or any agency thereof.
+
+PACIFIC NORTHWEST NATIONAL LABORATORY
+
+operated by
+
+BATTELLE
+
+for the
+
+UNITED STATES DEPARTMENT OF ENERGY
+
+under Contract DE-AC05-76RL01830
+</pre></details>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Свои цвета</h2>
+        <p class="hint" id="hexHint">Нажмите на цвет или введите #RRGGBB.</p>
+        <div id="colors"></div>
       </div>
     </div>
   </section>
@@ -888,14 +1043,63 @@ const Palette = (() => {
     light,dark,
     teal:{...light,canvas:'#EFF5F4',ink:'#142E3D',sub:'#405D63',edge:'#617E83',primary:'#096756',hover:'#055143',pressed:'#073D35',selected:'#DDF3EE'},
     steelLight,steelDark,graphite,
+    sea:{
+      canvas:'#F0F0F0',bg:'#FFFFFF',ink:'#1B1B1B',sub:'#565C65',edge:'#71767A',
+      primary:'#005EA2',hover:'#1A4480',pressed:'#162E51',onPrimary:'#FFFFFF',danger:'#B50909',onDanger:'#FFFFFF',
+      selected:'#D9E8F6',focus:'#775540',normal:'#216E1F',warn:'#936F38',error:'#B50909'
+    },
+    irisLight:{
+      canvas:'#F0F0F3',bg:'#FFFFFF',ink:'#1C2024',sub:'#60646C',edge:'#80838D',
+      primary:'#5B5BD6',hover:'#5151CD',pressed:'#272962',onPrimary:'#FFFFFF',danger:'#CE2C31',onDanger:'#FFFFFF',
+      selected:'#DADCFF',focus:'#8145B5',normal:'#2A7E3B',warn:'#AB6400',error:'#CE2C31'
+    },
+    irisDark:{
+      canvas:'#111113',bg:'#18191B',ink:'#EDEEF0',sub:'#B0B4BA',edge:'#777B84',
+      primary:'#B1A9FF',hover:'#E0DFFE',pressed:'#9B9EF0',onPrimary:'#13131E',danger:'#FF9592',onDanger:'#111113',
+      selected:'#303374',focus:'#70B8FF',normal:'#71D083',warn:'#FFCA16',error:'#FF9592'
+    },
+    sandLight:{
+      canvas:'#F1F0EF',bg:'#FCF9F6',ink:'#21201C',sub:'#63635E',edge:'#82827C',
+      primary:'#815E46',hover:'#3E332E',pressed:'#21201C',onPrimary:'#FFFFFF',danger:'#CE2C31',onDanger:'#FFFFFF',
+      selected:'#EBDACA',focus:'#5753C6',normal:'#2A7E3B',warn:'#A05D00',error:'#CE2C31'
+    },
+    sandDark:{
+      canvas:'#12110F',bg:'#1C1816',ink:'#EEEEEC',sub:'#B5B3AD',edge:'#7C7B74',
+      primary:'#DBB594',hover:'#F2E1CA',pressed:'#CEA37E',onPrimary:'#12110F',danger:'#FF9592',onDanger:'#12110F',
+      selected:'#3E3128',focus:'#B1A9FF',normal:'#71D083',warn:'#FFCA16',error:'#FF9592'
+    },
     example:{...light,normal:'#22C55E',warn:'#FFA500',error:'#FF0000'}
   };
   const titles={
     light:'Светлая · синяя',dark:'Тёмная · голубая',teal:'Светлая · бирюзовая',
     steelLight:'Сталь · светлая',steelDark:'Сталь · тёмная',graphite:'Графит · тёмная',
+    sea:'Морская · светлая',irisLight:'Ирис · светлый',irisDark:'Ирис · тёмный',
+    sandLight:'Песок · светлый',sandDark:'Песок · тёмный',
     example:'Пример с низким контрастом'
   };
   const referenceThemes={steelLight:'light',steelDark:'dark',graphite:'graphite'};
+  // Independent UI roles and data scales. See NOTICE-colors.txt for attribution.
+  const origins={
+    sea:'Светлая форма с синими командами. Для текста статусов взяты тёмные оттенки.',
+    irisLight:'Белое окно, фиолетовая команда и холодный серый фон.',
+    irisDark:'Тёмное окно и светлая заливка кнопки с тёмной надписью.',
+    sandLight:'Тёплые нейтральные поверхности. Текст предупреждения затемнён для светлого окна.',
+    sandDark:'Тёплый тёмный фон, светлые команды и контрастный фиолетовый фокус.'
+  };
+  const scales={
+    lines:{
+      label:'Линии',note:'Серии различаются также штрихом и маркером. Подписи набраны цветом текста окна.',
+      colors:['#4477AA','#228833','#AA3377'],onDark:['#77AADD','#44BB99','#FFAABB']
+    },
+    levels:{
+      label:'Уровни',note:'Одна величина от меньшего к большему. Важны подписи границ, единица измерения и отметка пропуска.',
+      colors:['#00204C','#06366E','#414D6B','#60646E','#7C7B78','#9B9377','#BCAE6E','#DFCB5D','#FFE945']
+    },
+    deviation:{
+      label:'Отклонения',note:'Центр соответствует нулевому отклонению. Для сравнения нужны знак, единицы и общая шкала.',
+      colors:['#364B9A','#4A7BB7','#6EA6CD','#98CAE1','#C2E4EF','#EAECCC','#FEDA8B','#FDB366','#F67E4B','#DD3D2D','#A50026']
+    }
+  };
   // Required pairs depend on actual adjacency. These describe the specimen, not every possible use.
   const pairs=[
     ['Текст окна','ink','bg'],['Подсказка','sub','bg'],['Заголовок на рабочем столе','ink','canvas'],
@@ -908,7 +1112,7 @@ const Palette = (() => {
     ['Фокус в окне','focus','bg',3],['Фокус на рабочем столе','focus','canvas',3],['Фокус на выборе','focus','selected',3],
     ['Норма','normal','bg'],['Предупреждение','warn','bg'],['Ошибка','error','bg']
   ];
-  return {groups,names,palettes,titles,referenceThemes,pairs};
+  return {groups,names,palettes,titles,referenceThemes,pairs,origins,scales};
 })();
 if(typeof module!=='undefined')module.exports=Palette;
 </script>
@@ -1131,6 +1335,10 @@ const EngineeringUI = (() => {
       p.colors={...(contrast('#FFFFFF',bg)>contrast('#000000',bg)?palettes.dark:palettes.light)};
       for(const k of ['bg','normal','warn','error'])p.colors[k]=hex(data.colors[k]);
     }else{
+      if(own(data,'dataPalette')){
+        insist(typeof data.dataPalette==='string'&&own(palette.scales,data.dataPalette),'Неизвестная цветовая шкала');
+        p.dataPalette=data.dataPalette;
+      }
       if(own(data,'typography')){
         insist(own(typography,data.typography),'Неизвестный вариант шрифтов');
         if(data.typography!=='system')p.typography=data.typography;
@@ -1168,6 +1376,29 @@ const EngineeringUI = (() => {
   }
   const score=v=>v.toFixed(3).replace('.',',')+':1';
   const threshold=v=>String(v).replace('.',',')+':1';
+  function dataScale(p,key=p.dataPalette){
+    insist(typeof key==='string'&&own(palette.scales,key),'Неизвестная цветовая шкала');
+    const {label,note,colors,onDark}=palette.scales[key];
+    if(!onDark)return {label,note,colors};
+    // Compare both subsets on the actual plot background, including custom projects.
+    const minimum=set=>Math.min(...set.map(c=>contrast(c,p.colors.bg)));
+    const chosen=minimum(onDark)>minimum(colors)?onDark:colors;
+    const ratio=minimum(chosen);
+    return {label,note,colors:chosen,ratio,pass:ratio>=3};
+  }
+  function scaleText(p){
+    const s=dataScale(p);
+    const rows=['## Цвета данных · '+s.label,''];
+    if(p.dataPalette==='lines'){
+      const strokes=['сплошная с кругом','штриховая с квадратом','пунктир с треугольником'];
+      rows.push(...s.colors.map((c,i)=>'- '+c+' · '+strokes[i]),'',s.note);
+      rows.push('',(s.pass?'Минимальный контраст линий':'Ниже 3:1 · пересмотри цвета линий')+
+        ' на фоне '+p.colors.bg+' — '+score(s.ratio)+'. Проверь пересечения и пропуски отдельно.');
+    }else{
+      rows.push(s.colors.join(' → '),'',s.note,'','Цвета приведены по порядку. Подпиши значения отдельно от заливки. Покажи отсутствие данных самостоятельной меткой.');
+    }
+    return rows.join('\n');
+  }
   const guidance=[
     'Сначала покажи объект, актуальное состояние и ближайшее действие. Раздели ввод, проверку и выполнение. Для команды используй глагол с объектом.',
     'Оставь у полей постоянные подписи, единицы и нужные до ввода ограничения. Ошибка рядом с полем объясняет исправление и сохраняет ввод. Убери повторы заголовков и описания очевидных действий. Оставь существенные последствия на виду.',
@@ -1203,6 +1434,7 @@ const EngineeringUI = (() => {
       '- Контекст или поле — «'+field+'»','- Рядом с действием — «'+hint+'»',
       '- Кнопка — «'+command+'»','- Обратная связь — «'+feedback+'»',
       '','## Палитра · '+(palette.titles[colorSet]||'Свои цвета'),'',
+      ...(palette.origins[colorSet]?['Ориентир для сравнения на основе опубликованных шкал. '+palette.origins[colorSet],'']:[]),
       ...(palette.referenceThemes[colorSet]?['Палитра служит ориентиром для цвета. Компоновка зависит от задачи пользователя и компонентов продукта.','']:[]),
       'Ориентиры для веба — 4,5:1 для обычного текста и 3:1 для существенных нетекстовых признаков. Сравнение без округления. Проверены пары образца, фактическую вёрстку нужно проверить отдельно.','');
     if(prompt){
@@ -1214,6 +1446,7 @@ const EngineeringUI = (() => {
       out.push('| Элемент | Цвет | Фон | Контраст | Порог | Итог |','|---|---|---|---|---|---|',
         ...pairs.map(c=>'| '+[c.name,c.fg,c.bg,score(c.ratio),threshold(c.min),c.pass?'Достигнут':'Ниже порога'].join(' | ')+' |'));
     }
+    if(p.dataPalette)out.push('',scaleText(p));
     if(p.typography){
       const font=typography[p.typography];
       out.push('','## Шрифты · '+font.label,'',font.note,
@@ -1238,7 +1471,7 @@ const EngineeringUI = (() => {
     if(prompt)out.push('','Отдели проверенное от допущений. Примеры и расчёт контраста не подтверждают удобство реальной программы.');
     return out.join('\n')+'\n';
   }
-  return {profiles,zoneLabels,modes,clients,platforms,labels,palettes,palette,typography,fontRoles,preset,colors,contrast,score,threshold,hex,checks,review,summary,validate,fresh,documentText};
+  return {profiles,zoneLabels,modes,clients,platforms,labels,palettes,palette,typography,fontRoles,preset,colors,contrast,score,threshold,hex,checks,review,summary,validate,fresh,documentText,dataScale,scaleText};
 })();
 if(typeof module!=='undefined')module.exports=EngineeringUI;
 </script>
@@ -1559,6 +1792,115 @@ const WorkspaceCases = {
   }
   by('pinType').onclick=()=>{pinned=fontKey();compareFonts()};
   for(const b of all('[data-swatch]'))b.onclick=()=>{swatch=b.dataset.swatch;compareFonts()};
+  // Window presets and data scales share the actual plot background. The latter are opt-in.
+  const quick=['sea','graphite','irisLight','irisDark','sandLight','sandDark'];
+  for(const key of quick){
+    const button=make('button'),strip=make('span',undefined,'chips');
+    strip.setAttribute('aria-hidden','true');
+    for(const name of ['canvas','bg','ink','primary','focus']){
+      const chip=make('span');
+      chip.style.backgroundColor=api.palettes[key][name];
+      strip.append(chip);
+    }
+    button.dataset.preset=key;
+    button.append(strip,make('span',api.palette.titles[key]));
+    button.onclick=()=>{
+      if(api.preset(p)===key&&!invalid())return;
+      by('preset').value=key;
+      by('preset').onchange();
+    };
+    by('quickPalettes').append(button);
+  }
+  function colorView(id){
+    for(const b of all('[data-color-view]')){
+      const selected=b.dataset.colorView===id;
+      b.setAttribute('aria-pressed',String(selected));
+      by(b.dataset.colorView).hidden=!selected;
+    }
+  }
+  for(const b of all('[data-color-view]'))b.onclick=()=>colorView(b.dataset.colorView);
+  let scaleKey='lines';
+  const series=[
+    ['Узел A','●','',[32,55,45,65,86]],
+    ['Узел B','■','11 6',[74,64,70,48,53]],
+    ['Узел C','▲','3 5',[14,25,19,35,27]]
+  ];
+  function svg(tag,attrs){
+    const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+    return el;
+  }
+  function traces(colors){
+    const plot=by('traces'),labels=by('seriesLabels');
+    plot.replaceChildren();labels.replaceChildren();
+    series.forEach(([name,symbol,dash,values],i)=>{
+      const color=colors[i],points=values.map((v,j)=>[20+95*j,138-1.28*v]);
+      const line=svg('polyline',{points:points.map(p=>p.join(',')).join(' '),stroke:color});
+      if(dash)line.setAttribute('stroke-dasharray',dash);
+      plot.append(line);
+      for(const [x,y] of points){
+        const marker=i===0?svg('circle',{cx:x,cy:y,r:5}):i===1?
+          svg('rect',{x:x-5,y:y-5,width:10,height:10}):
+          svg('path',{d:'M'+x+' '+(y-7)+'l6 12h-12Z'});
+        marker.setAttribute('fill',color);
+        plot.append(marker);
+      }
+      const label=make('span'),icon=make('b',symbol);
+      icon.style.color=color;
+      label.append(icon,' '+name+' · '+values[values.length-1]+' %');
+      labels.append(label);
+    });
+  }
+  function scalePreview(){
+    const s=api.dataScale(p,scaleKey),lines=scaleKey==='lines',levels=scaleKey==='levels';
+    const area=by('plotSample');
+    paint(area,p.colors);
+    for(const b of all('[data-scale]'))b.setAttribute('aria-pressed',String(b.dataset.scale===scaleKey));
+    by('includeScale').checked=!!p.dataPalette;
+    by('linePlot').hidden=!lines;
+    by('bandPlot').hidden=lines;
+    text('plotTitle',lines||levels?'Загрузка ЦП, %':'Отклонение от задания, °C');
+    text('scaleNote',lines?'Показаны значения на 16:00. Цвета линий подобраны под фон окна.':s.note);
+    const score=by('lineScore');
+    score.hidden=!lines;
+    if(lines){
+      traces(s.colors);
+      score.className=s.pass?'hint':'warning';
+      score.textContent=(s.pass?'Минимальный контраст линий':'Ниже 3:1 · подберите другой фон')+' — '+api.score(s.ratio);
+    }else{
+      const stops=levels?['0 %','50 %','100 %']:['−5 °C','0 °C','+5 °C'];
+      by('scaleTicks').replaceChildren(...stops.map(v=>make('b',v)));
+      by('band').replaceChildren(...s.colors.map(c=>{
+        const chip=make('span');chip.style.backgroundColor=c;return chip;
+      }));
+    }
+    const entries=by('scaleEntries');
+    entries.replaceChildren();
+    entries.append(make('p',lines?'Учебные отсчёты с 12 до 16 ч, шаг 1 ч.':'Учебный диапазон. В проекте задайте свои границы и единицы.','hint'));
+    s.colors.forEach((color,i)=>{
+      const row=make('div'),chip=make('i');
+      const val=lines?series[i][1]+' '+series[i][0]+' · '+series[i][3].join(' / ')+' %':
+        levels?String(i*12.5).replace('.',',')+' %':(i>5?'+':'')+String(i-5).replace('-','−')+' °C';
+      chip.style.backgroundColor=color;
+      row.append(chip,make('span',val),make('code',color));entries.append(row);
+    });
+  }
+  for(const [key,s] of Object.entries(api.palette.scales)){
+    const button=make('button',s.label);
+    button.dataset.scale=key;
+    button.onclick=()=>{
+      if(scaleKey===key)return;
+      scaleKey=key;
+      if(p.dataPalette){p.dataPalette=key;changed()}
+      scalePreview();
+    };
+    by('scaleChoices').append(button);
+  }
+  by('includeScale').onchange=()=>{
+    if(by('includeScale').checked)p.dataPalette=scaleKey;
+    else delete p.dataPalette;
+    changed();
+  };
   function preview(){
     paint(by('specimen'),p.colors);
     const state=by('buttonState').value,confirming=state==='danger';
@@ -1577,7 +1919,11 @@ const WorkspaceCases = {
       row.append(name,make('b',(c.pass?'✓ ':'Ниже порога · ')+api.score(c.ratio)+' / '+api.threshold(c.min),c.pass?'good':'bad'));
       holder.append(row);
     }
-    by('preset').value=api.preset(p);
+    const key=api.preset(p);
+    by('preset').value=key;
+    for(const button of all('[data-preset]'))button.setAttribute('aria-pressed',String(key===button.dataset.preset));
+    text('paletteNote',api.palette.origins[key]||'Палитра меняет образец и отчёт. Тема конструктора выбирается отдельно.');
+    scalePreview();
     const reference=api.palette.referenceThemes[by('preset').value];
     by('vmExample').hidden=!reference;
     if(reference)by('vmExample').href='examples/vm-panel.html#vc-'+reference+'-vm';
@@ -1590,7 +1936,7 @@ const WorkspaceCases = {
   function verifyDraft(){
     const field=invalid();
     if(!field)return true;
-    go('palette');field.closest('details').open=true;field.onchange();field.focus();
+    go('palette');colorView('uiSample');field.closest('details').open=true;field.onchange();field.focus();
     return false;
   }
   function colors(){
@@ -1659,6 +2005,7 @@ const WorkspaceCases = {
     if(tab==='output')output();
     if(tab==='audit')filter();
     if(tab==='fonts')compareFonts();
+    if(tab==='palette')scalePreview();
     window.scrollTo(0,0);return true;
   }
   function render(){
@@ -1718,7 +2065,7 @@ const WorkspaceCases = {
   };
   by('reset').onclick=()=>{
     if(dirty && !confirm('Открыть чистый проект? Несохранённые изменения будут потеряны.'))return;
-    p=api.fresh();changed(false);render();colors();by('walk').open=false;go('plan');by('title').focus();
+    p=api.fresh();scaleKey='lines';colorView('uiSample');changed(false);render();colors();by('walk').open=false;go('plan');by('title').focus();
   };
   function download(value,ext,type){
     const a=make('a');
@@ -1741,7 +2088,7 @@ const WorkspaceCases = {
       const source=JSON.parse(await file.text());
       const next=api.validate(source);
       if(dirty && !confirm('Заменить проект в этой вкладке данными из файла?'))return;
-      p=next;changed(false);render();colors();by('walk').open=false;go('plan');
+      p=next;scaleKey=p.dataPalette||'lines';colorView(p.dataPalette?'scales':'uiSample');changed(false);render();colors();by('walk').open=false;go('plan');
       note(source.version===1?'Проект версии 1 открыт. Новые цвета подобраны по фону. При сохранении будет создан JSON версии 2.':'Проект открыт.');
     }catch(e){note('Не удалось прочитать проект. Проверьте формат JSON версии 1 или 2 и размер до 200 КБ.',true)}
   };
@@ -1762,6 +2109,9 @@ const WorkspaceCases = {
   function openSection(){
     const name=window.location.hash.slice(1);
     if(['fonts','workspace'].includes(name))go(name);
+    if(name==='palette'||name==='scales'){
+      go('palette');colorView(name==='scales'?'scales':'uiSample');
+    }
   }
   openSection();
   window.addEventListener('hashchange',openSection);

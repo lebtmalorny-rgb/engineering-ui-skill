@@ -105,12 +105,14 @@ a:focus-visible,.table:focus-visible{outline-color:#D2ABFF}
 <div class="layout">
 <aside><div class="meta">Содержание</div>
 <div class="asideTitle">Инженерные<br>интерфейсы</div>
-<nav aria-label="Разделы исследования"><a class="label" href="#overview"><span>00</span>Обзор</a><a class="label" href="#work"><span>01</span>Рабочее место</a><a class="label" href="#skills"><span>02</span>Навыки и AI</a><a class="label" href="#science"><span>03</span>Эргономика</a><a class="label" href="#tests"><span>04</span>Испытания</a><a class="label" href="#forms"><span>05</span>Формы и текст</a><a class="label" href="#palette"><span>06</span>Цвет и состояния</a><a class="label" href="#modeling"><span>07</span>Модели и графики</a><a class="label" href="#industrial"><span>08</span>Панели и приборы</a><a class="label" href="#typography"><span>09</span>Шрифты и цифры</a><a class="label" href="#literature"><span>10</span>Обзор литературы</a><a class="label" href="#bibliography"><span>11</span>Библиография</a><a class="label" href="#focus"><span>12</span>Внимание оператора</a></nav>
+<nav aria-label="Разделы исследования"><a class="label" href="#overview"><span>00</span>Обзор</a><a class="label" href="#work"><span>01</span>Рабочее место</a><a class="label" href="#skills"><span>02</span>Навыки и AI</a><a class="label" href="#science"><span>03</span>Эргономика</a><a class="label" href="#tests"><span>04</span>Испытания</a><a class="label" href="#forms"><span>05</span>Формы и текст</a><a class="label" href="#palette"><span>06</span>Цвет и состояния</a><a class="label" href="#modeling"><span>07</span>Модели и графики</a><a class="label" href="#industrial"><span>08</span>Панели и приборы</a><a class="label" href="#typography"><span>09</span>Шрифты и цифры</a><a class="label" href="#literature"><span>10</span>Обзор литературы</a><a class="label" href="#bibliography"><span>11</span>Библиография</a><a class="label" href="#focus"><span>12</span>Внимание оператора</a><a class="label" href="#colorrefs"><span>13</span>Готовые палитры</a></nav>
 <div class="meta">Ключевые примеры</div>
-<nav aria-label="Быстрые переходы" class="quick"><a href="../start.html#workspace">Возврат к работе</a><a href="forms-lab.html">Сравнить две формы</a><a href="#schemes">Три палитры</a><a href="#vm">Массовая операция</a><a href="#volume">Проверка расчёта</a><a href="../start.html#fonts">Сравнить шрифты</a><a href="#colors">Контраст статусов</a><a href="#catalog">19 AI-скиллов</a></nav>
+<nav aria-label="Быстрые переходы" class="quick"><a href="../start.html#workspace">Возврат к работе</a><a href="forms-lab.html">Сравнить две формы</a><a href="#colorrefs">Палитры и шкалы</a><a href="#vm">Массовая операция</a><a href="#volume">Проверка расчёта</a><a href="../start.html#fonts">Сравнить шрифты</a><a href="#colors">Контраст статусов</a><a href="#catalog">19 AI-скиллов</a></nav>
 </aside><main><section id="overview"><div class="meta">Исследование UI · 19 декабря 2026</div><h1 class="chapter">Эргономика инженерных интерфейсов</h1><p>Исследование от 19 декабря 2026 года для двух рабочих мест — <strong>системного администратора</strong> и <strong>инженера, выполняющего расчёты</strong>. Основной сценарий — длительная работа за компьютером с таблицами, клавиатурой, несколькими окнами и фоновыми операциями.</p>
 <p><strong>Главный вывод.</strong> На каждом шаге специалист должен видеть, с каким объектом или набором данных работает, что изменится и чем подтверждён результат. В консоли это помогает избежать команды над чужими ресурсами. В расчётной программе — использования устаревшего ответа с новыми параметрами.</p>
 <nav class="paths" aria-label="Разделы по задачам">
+<a href="#colorrefs"><em>Готовые палитры</em>Откуда взяты цвета</a>
+<a href="../start.html#palette"><em>Сравнить цвета</em>Окна, кнопки и графики</a>
 <a href="#focus"><em>Внимание оператора</em>Какие данные оставить на виду</a>
 <a href="../start.html#workspace"><em>После перерыва</em>Шесть учебных ситуаций</a>
 <a href="#bibliography"><em>Библиография</em>Список литературы</a>
@@ -1843,6 +1845,7 @@ a:focus-visible,.table:focus-visible{outline-color:#D2ABFF}
 </tbody>
 </table></div>
 <p>Проектные ориентиры для подтверждений даёт <a href="https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/">WAI APG о модальных окнах</a>. Для нативного приложения соблюдайте соглашения платформы. <a href="https://learn.microsoft.com/en-us/windows/apps/design/accessibility/high-contrast-themes">Контрастные темы Windows</a> требуют отдельной проверки. Ручное переключение светлой и тёмной схем её не заменяет.</p>
+<p>Ниже разобраны три исходных варианта. Ещё пять тем для окон, шкалы для графиков и их происхождение собраны в разделе <a href="#colorrefs">Готовые палитры для окон и графиков</a>. <a href="../start.html#palette">Сравнить палитры в конструкторе</a>.</p>
 <h3 id="schemes">Три готовые палитры</h3>
 <p>Все цвета непрозрачные, в sRGB. При выборе другой палитры назначение роли сохраняется. В конструкторе откройте «Цвета», выберите палитру, измените «Состояние» образца и раскройте список пар. Изменения в полях меняют образец, задание и отчёт. Вкладка «Проект» продолжает использовать выбранную тему самого инструмента.</p>
 <div class="table" tabindex="0" role="region" aria-label="Таблица. При необходимости прокрутите по горизонтали"><table>
@@ -2547,7 +2550,7 @@ a:focus-visible,.table:focus-visible{outline-color:#D2ABFF}
 </tbody>
 </table></div>
 <p>Сначала получить исходный результат. Распределить порядок вариантов между участниками, использовать равноценные наборы данных и разделить новичков и опытных. До начала определить опасные ошибки и приемлемое ухудшение. Время рассматривать вместе с долей верных решений. При редкой опасной ошибке выяснить механизм даже на одном наблюдении. Фиксировать отдельно результат на стенде, мнение участника и решение команды. <a href="#tests">Форма записи и ограничения малой выборки</a>.</p>
-<a class="back" href="#top">↑ В начало</a></section><section id="bibliography"><div class="meta">Исследование UI · 19 декабря 2026</div><h2 class="chapter">Литература по проектированию интерфейсов</h2><nav class="outline" aria-label="Содержание главы"><a href="#bibliography-1">С чего начать</a> <a href="#bibliography-2">Книги и учебные пособия</a> <a href="#bibliography-3">Стандарты и отраслевые руководства</a> <a href="#bibliography-4">Зрение, шрифт, цвет и внимание</a> <a href="#bibliography-5">Компоновка, сигналы и возврат к работе</a> <a href="#bibliography-6">Формы, команды и человеческие ошибки</a> <a href="#bibliography-7">Консоли, расчёты и графики</a> <a href="#bibliography-8">Как оценивать результат</a> <a href="#bibliography-9">Практические статьи и документация</a></nav><p>Библиография исследования Engineering UI на 19 декабря 2026 года. Группировка по вопросам, встречающимся в работе проектировщика. Ссылки ведут к издателю, публикации, описанию стандарта либо доступному тексту. В конце отдельно собраны практические разборы, документация и источники шрифтов. <a href="#literature">Выводы и ограничения переноса</a> · <a href="#focus">Компоновка и управление вниманием</a>.</p>
+<a class="back" href="#top">↑ В начало</a></section><section id="bibliography"><div class="meta">Исследование UI · 19 декабря 2026</div><h2 class="chapter">Литература по проектированию интерфейсов</h2><nav class="outline" aria-label="Содержание главы"><a href="#bibliography-1">С чего начать</a> <a href="#bibliography-2">Книги и учебные пособия</a> <a href="#bibliography-3">Стандарты и отраслевые руководства</a> <a href="#bibliography-4">Зрение, шрифт, цвет и внимание</a> <a href="#bibliography-5">Компоновка, сигналы и возврат к работе</a> <a href="#bibliography-6">Формы, команды и человеческие ошибки</a> <a href="#bibliography-7">Консоли, расчёты и графики</a> <a href="#bibliography-8">Как оценивать результат</a> <a href="#bibliography-9">Палитры интерфейса и шкалы данных</a> <a href="#bibliography-10">Практические статьи и документация</a></nav><p>Библиография исследования Engineering UI на 19 декабря 2026 года. Группировка по вопросам, встречающимся в работе проектировщика. Ссылки ведут к издателю, публикации, описанию стандарта либо доступному тексту. В конце отдельно собраны практические разборы, документация и источники шрифтов. <a href="#literature">Выводы и ограничения переноса</a> · <a href="#focus">Компоновка и управление вниманием</a>.</p>
 <p><strong>Как читать список.</strong> У книг указано, какое издание или фрагмент удалось проверить. Для статей дана задача, для которой они использованы. Открытые аннотации позволяют судить о постановке и опубликованном выводе в их пределах. В перечень входят работы из всех тематических глав. Статус доступа к полному тексту для каждой из них повторно не устанавливался. Названия методик, сайтов и программ служат для поиска оригинала.</p>
 <h3 id="bibliography-1">С чего начать</h3>
 <div class="table" tabindex="0" role="region" aria-label="Таблица. При необходимости прокрутите по горизонтали"><table>
@@ -2664,7 +2667,17 @@ a:focus-visible,.table:focus-visible{outline-color:#D2ABFF}
 <li><a href="https://research.google/pubs/measuring-the-user-experience-on-a-large-scale-user-centered-metrics-for-web-applications/">HEART</a> — выбор метрик. <a href="https://iihm.imag.fr/blanch/ens/2010-2011/M1/EIHM/cours/1980-Card-KLM.pdf">Card, Moran и Newell</a> — оценка времени освоенного действия. <a href="https://www.nasa.gov/human-systems-integration-division/nasa-task-load-index-tlx/">NASA-TLX</a> — субъективная нагрузка. <a href="https://uxpajournal.org/wp-content/uploads/sites/7/pdf/JUS_Lewis_August2017.pdf">SUS в изложении Lewis</a> — восприятие удобства.</li>
 <li><a href="https://pubmed.ncbi.nlm.nih.gov/14587545/">Faulkner, 2003</a> — вариативность результатов небольших исследований. <a href="https://jhanley.biostat.mcgill.ca/Reprints/If_Nothing_Goes_1983.pdf">Hanley и Lippman-Hand</a> — интерпретация отсутствия наблюдаемых ошибок.</li>
 </ul>
-<h3 id="bibliography-9">Практические статьи и документация</h3>
+<h3 id="bibliography-9">Палитры интерфейса и шкалы данных</h3>
+<p><a href="#colorrefs">Сравнение образцов, происхождение цветов и пересчёт контраста</a>. У систем проектирования использованы таблицы значений и рекомендации по ролям. Исследования восприятия объясняют выбор способа отображения данных и ограничения этой проверки.</p>
+<ul>
+<li>U.S. Web Design System — <a href="https://designsystem.digital.gov/design-tokens/color/overview/">яркость и интервалы шкалы</a>, <a href="https://designsystem.digital.gov/design-tokens/color/theme-tokens/">цвета темы</a> и <a href="https://designsystem.digital.gov/design-tokens/color/state-tokens/">цвета состояний</a>. Источники значений для светлой «Морской».</li>
+<li>Radix Colors — <a href="https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale">распределение 12 ступеней по ролям</a> и <a href="https://www.radix-ui.com/colors/docs/palette-composition/composing-a-palette">составление палитры</a>. Сопоставлены таблицы для <a href="https://raw.githubusercontent.com/radix-ui/colors/dbdb85470547c7d34b9001f48fddb08ded335979/src/light.ts">светлой</a> и <a href="https://raw.githubusercontent.com/radix-ui/colors/dbdb85470547c7d34b9001f48fddb08ded335979/src/dark.ts">тёмной</a> тем в одной <a href="https://github.com/radix-ui/colors/tree/dbdb85470547c7d34b9001f48fddb08ded335979">ревизии</a>. На их основе составлены «Ирис» и «Песок».</li>
+<li>W3C, Understanding WCAG 2.2 — <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">контраст текста</a>, <a href="https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html">контраст компонентов и графики</a> и <a href="https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html">использование цвета</a>. Критерии проверки для веб-интерфейса.</li>
+<li>Paul Tol, <a href="https://sronpersonalpages.nl/~pault/">Colour schemes</a>. Авторские таблицы для категорий и отклонений. Для линий выбраны подмножества Bright и Light, для разностей использован ряд Sunset. См. рисунки 1, 8 и 13.</li>
+<li>J. R. Nuñez, C. R. Anderton, R. S. Renslow, 2018. <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0199239">Optimizing colormaps with consideration for color vision deficiency to enable accurate interpretation of scientific data</a>. Статья о разработке cividis. Из <a href="https://raw.githubusercontent.com/pnnl/cmaputil/a153df50156b3a7bf93d44abae6696a7b01cd47a/colormaps/cividisHexValues.txt">таблицы из 256 значений</a> взяты девять образцов. <a href="https://raw.githubusercontent.com/pnnl/cmaputil/a153df50156b3a7bf93d44abae6696a7b01cd47a/LICENSE">Условия использования</a>.</li>
+<li>Y. Liu, J. Heer, CHI 2018. <a href="https://idl.cs.washington.edu/files/2018-QuantitativeColor-CHI.pdf#page=1">Somewhere Over the Rainbow</a>. Эксперименты с оценкой относительного различия цветов из одноцветных и многоцветных шкал. Основание для раздельной проверки поиска тенденции и чтения точного значения.</li>
+</ul>
+<h3 id="bibliography-10">Практические статьи и документация</h3>
 <ul>
 <li><a href="https://habr.com/ru/articles/495768/">Георгий Лефтар, 2020</a> и <a href="https://habr.com/ru/articles/495768/comments/">ветка ответов</a>. <a href="https://habr.com/ru/articles/448670/">cyber_roach, 2019</a> и <a href="https://habr.com/ru/articles/448670/comments/">обсуждение</a>. Прямые ссылки на реплики и разбор расхождений собраны <a href="#industrial">в отдельной главе</a>.</li>
 <li><a href="#skills">Источники 19 скиллов и каталоги генератора</a>, <a href="#work">платформенные рекомендации</a>, <a href="#modeling">документация редакторов и графиков по выпускам</a>. Это материалы для разбора решений.</li>
@@ -2924,4 +2937,394 @@ a:focus-visible,.table:focus-visible{outline-color:#D2ABFF}
 </tbody>
 </table></div>
 <p>Имена программ и издательские ссылки остаются в исследовании. В рабочие задания переносятся только действия, наблюдаемые состояния и критерии проверки.</p>
+<a class="back" href="#top">↑ В начало</a></section><section id="colorrefs"><div class="meta">Исследование UI · 19 декабря 2026</div><h2 class="chapter">Готовые палитры для окон и графиков</h2><nav class="outline" aria-label="Содержание главы"><a href="#colorrefs-1">Как получены цвета окон</a> <a href="#colorrefs-2">Значения для переноса</a> <a href="#colorrefs-3">Почему два оттенка пришлось изменить</a> <a href="#colorrefs-4">Три способа показать данные</a> <a href="#colorrefs-8">Чего расчёт не показывает</a></nav><p><strong>Начните с того, что человеку нужно различать.</strong> В форме важно найти действие и увидеть, в какое поле попадёт ввод. На графике может потребоваться выбрать нужный ряд, оценить уровень нагрузки или увидеть направление ошибки. Для каждой из этих задач в конструкторе свой образец.</p>
+<p><a href="../start.html#palette">Сравнить окна и кнопки</a> · <a href="../start.html#scales">Проверить графики и шкалы</a> · <a href="#bibliography">Все источники</a></p>
+<div class="table" tabindex="0" role="region" aria-label="Таблица. При необходимости прокрутите по горизонтали"><table>
+<thead>
+<tr>
+<th scope="col">Рабочая задача</th>
+<th scope="col">Что попробовать</th>
+<th scope="col">Что проверить первым</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Найти команду в светлой форме</td>
+<td>«Морская»</td>
+<td>Читается ли текст кнопки при нажатии, заметен ли фокус на выбранной строке</td>
+</tr>
+<tr>
+<td>Сопоставить две темы с холодными нейтральными поверхностями</td>
+<td>«Ирис»</td>
+<td>Различимы ли команда, выбранная строка и фокус в обеих темах</td>
+</tr>
+<tr>
+<td>Сравнить их с тёплым фоном</td>
+<td>«Песок»</td>
+<td>Видно ли предупреждение рядом с обычным текстом</td>
+</tr>
+<tr>
+<td>Найти один из трёх узлов после пересечения кривых</td>
+<td>«Линии»</td>
+<td>Сохраняется ли связь между подписью, маркером и линией</td>
+</tr>
+<tr>
+<td>Сравнить загрузку узлов</td>
+<td>«Уровни»</td>
+<td>Совпадают ли границы диапазона и единицы</td>
+</tr>
+<tr>
+<td>Узнать, насколько температура выше или ниже задания</td>
+<td>«Отклонения»</td>
+<td>Можно ли отличить знак, ноль и пропуск</td>
+</tr>
+</tbody>
+</table></div>
+<p>Это варианты для первого сравнения. Сохраните подходящую палитру продукта, если она уже есть. При смене темы оставьте на месте данные, подписи и состояния. Сравнивайте один признак за раз.</p>
+<h3 id="colorrefs-1">Как получены цвета окон</h3>
+<p><strong>«Морская».</strong> В <a href="https://designsystem.digital.gov/design-tokens/color/overview/">USWDS</a> цвета разбиты по относительной яркости. Из <a href="https://designsystem.digital.gov/design-tokens/color/theme-tokens/">таблицы темы</a> взяты нейтральные поверхности, основной текст и синие оттенки. Для кнопки последовательно использованы primary, primary-dark и primary-darker, для выбора — primary-lighter, для рамки фокуса — accent-warm-darker. Для статусов в <a href="https://designsystem.digital.gov/design-tokens/color/state-tokens/">таблице состояний</a> выбраны success-darker, warning-darker и error-dark. Назначение этих значений конкретным элементам образца — решение конструктора.</p>
+<p><strong>«Ирис» и «Песок».</strong> В <a href="https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale">Radix Colors</a> для каждого семейства есть 12 ступеней. Первые две служат фонами, 3–5 — заливками компонентов, 6–8 — границами, 9–10 — сплошными заливками, 11–12 — текстом. По <a href="https://www.radix-ui.com/colors/docs/palette-composition/composing-a-palette">рекомендациям о сочетаниях</a> нейтральный ряд совмещён с акцентным. Для «Ириса» взяты Slate и Iris, для «Песка» — Sand и Brown. Исходные значения зафиксированы для <a href="https://raw.githubusercontent.com/radix-ui/colors/dbdb85470547c7d34b9001f48fddb08ded335979/src/light.ts">светлых</a> и <a href="https://raw.githubusercontent.com/radix-ui/colors/dbdb85470547c7d34b9001f48fddb08ded335979/src/dark.ts">тёмных</a> шкал в одной ревизии.</p>
+<p>Для конкретного образца пришлось отойти от типовых ролей. Для нужного контраста контура взята десятая ступень нейтрального ряда. В тёмных темах у кнопок светлая заливка и тёмный текст. Цвет нажатия в обеих тёмных темах взят с восьмой ступени соответствующего светлого ряда. Для статусов использованы Grass, Amber и Red со ступени 11. Один цвет предупреждения изменён вручную. Причина приведена ниже.</p>
+<h3 id="colorrefs-2">Значения для переноса</h3>
+<p>В таблице приведены непрозрачные цвета sRGB. Если взять только часть ролей, проверьте сочетания заново. В <a href="#palette">главе о цвете окна</a> разобраны ещё три исходные палитры и состояния формы.</p>
+<div class="table" tabindex="0" role="region" aria-label="Таблица. При необходимости прокрутите по горизонтали"><table>
+<thead>
+<tr>
+<th scope="col">Роль</th>
+<th scope="col">Морская</th>
+<th scope="col">Ирис светлый</th>
+<th scope="col">Ирис тёмный</th>
+<th scope="col">Песок светлый</th>
+<th scope="col">Песок тёмный</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Рабочий стол</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#F0F0F0"></i>#F0F0F0</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#F0F0F3"></i>#F0F0F3</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#111113"></i>#111113</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#F1F0EF"></i>#F1F0EF</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#12110F"></i>#12110F</code></td>
+</tr>
+<tr>
+<td>Окно и поле</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#FFFFFF"></i>#FFFFFF</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#FFFFFF"></i>#FFFFFF</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#18191B"></i>#18191B</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#FCF9F6"></i>#FCF9F6</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#1C1816"></i>#1C1816</code></td>
+</tr>
+<tr>
+<td>Текст</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#1B1B1B"></i>#1B1B1B</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#1C2024"></i>#1C2024</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#EDEEF0"></i>#EDEEF0</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#21201C"></i>#21201C</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#EEEEEC"></i>#EEEEEC</code></td>
+</tr>
+<tr>
+<td>Подсказка</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#565C65"></i>#565C65</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#60646C"></i>#60646C</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#B0B4BA"></i>#B0B4BA</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#63635E"></i>#63635E</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#B5B3AD"></i>#B5B3AD</code></td>
+</tr>
+<tr>
+<td>Контур</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#71767A"></i>#71767A</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#80838D"></i>#80838D</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#777B84"></i>#777B84</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#82827C"></i>#82827C</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#7C7B74"></i>#7C7B74</code></td>
+</tr>
+<tr>
+<td>Основная кнопка</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#005EA2"></i>#005EA2</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#5B5BD6"></i>#5B5BD6</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#B1A9FF"></i>#B1A9FF</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#815E46"></i>#815E46</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#DBB594"></i>#DBB594</code></td>
+</tr>
+<tr>
+<td>Наведение</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#1A4480"></i>#1A4480</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#5151CD"></i>#5151CD</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#E0DFFE"></i>#E0DFFE</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#3E332E"></i>#3E332E</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#F2E1CA"></i>#F2E1CA</code></td>
+</tr>
+<tr>
+<td>Нажатие</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#162E51"></i>#162E51</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#272962"></i>#272962</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#9B9EF0"></i>#9B9EF0</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#21201C"></i>#21201C</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#CEA37E"></i>#CEA37E</code></td>
+</tr>
+<tr>
+<td>Текст кнопки</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#FFFFFF"></i>#FFFFFF</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#FFFFFF"></i>#FFFFFF</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#13131E"></i>#13131E</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#FFFFFF"></i>#FFFFFF</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#12110F"></i>#12110F</code></td>
+</tr>
+<tr>
+<td>Опасная команда</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#B50909"></i>#B50909</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#CE2C31"></i>#CE2C31</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#FF9592"></i>#FF9592</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#CE2C31"></i>#CE2C31</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#FF9592"></i>#FF9592</code></td>
+</tr>
+<tr>
+<td>Её текст</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#FFFFFF"></i>#FFFFFF</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#FFFFFF"></i>#FFFFFF</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#111113"></i>#111113</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#FFFFFF"></i>#FFFFFF</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#12110F"></i>#12110F</code></td>
+</tr>
+<tr>
+<td>Выбранная строка</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#D9E8F6"></i>#D9E8F6</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#DADCFF"></i>#DADCFF</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#303374"></i>#303374</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#EBDACA"></i>#EBDACA</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#3E3128"></i>#3E3128</code></td>
+</tr>
+<tr>
+<td>Фокус</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#775540"></i>#775540</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#8145B5"></i>#8145B5</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#70B8FF"></i>#70B8FF</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#5753C6"></i>#5753C6</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#B1A9FF"></i>#B1A9FF</code></td>
+</tr>
+<tr>
+<td>Норма</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#216E1F"></i>#216E1F</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#2A7E3B"></i>#2A7E3B</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#71D083"></i>#71D083</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#2A7E3B"></i>#2A7E3B</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#71D083"></i>#71D083</code></td>
+</tr>
+<tr>
+<td>Предупреждение</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#936F38"></i>#936F38</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#AB6400"></i>#AB6400</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#FFCA16"></i>#FFCA16</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#A05D00"></i>#A05D00</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#FFCA16"></i>#FFCA16</code></td>
+</tr>
+<tr>
+<td>Ошибка</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#B50909"></i>#B50909</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#CE2C31"></i>#CE2C31</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#FF9592"></i>#FF9592</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#CE2C31"></i>#CE2C31</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#FF9592"></i>#FF9592</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="colorrefs-3">Почему два оттенка пришлось изменить</h3>
+<p>Для обычного текста в веб-интерфейсе ориентир <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">WCAG 2.2 AA</a> равен 4,5:1. Для <a href="https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html">необходимых признаков компонентов и графики</a> применим порог 3:1 к соседним цветам с учётом исключений. Порог сравнивается с полным значением до округления.</p>
+<ul>
+<li><strong>Светлый «Ирис».</strong> Предупреждение <code class="swatch"><i aria-hidden="true" style="background:#AB6400"></i>#AB6400</code> на <code class="swatch"><i aria-hidden="true" style="background:#FCFCFD"></i>#FCFCFD</code> даёт 4,497:1. При округлении до десятых получилось бы 4,5. На белом фоне <code class="swatch"><i aria-hidden="true" style="background:#FFFFFF"></i>#FFFFFF</code> тот же текст даёт 4,611:1.</li>
+<li><strong>Светлый «Песок».</strong> На тёплом <code class="swatch"><i aria-hidden="true" style="background:#FCF9F6"></i>#FCF9F6</code> исходный <code class="swatch"><i aria-hidden="true" style="background:#AB6400"></i>#AB6400</code> даёт 4,396:1. Чтобы сохранить фон, текст затемнили до <code class="swatch"><i aria-hidden="true" style="background:#A05D00"></i>#A05D00</code>. Получилось 4,931:1.</li>
+</ul>
+<p>В каждой палитре проверены 23 пары формы. В таблице показан худший результат внутри каждой группы. Для линий отдельно вычислен минимум из трёх отношений к фону окна.</p>
+<div class="table" tabindex="0" role="region" aria-label="Таблица. При необходимости прокрутите по горизонтали"><table>
+<thead>
+<tr>
+<th scope="col">Образец</th>
+<th scope="col">Текст, минимум 4,5:1</th>
+<th scope="col">Признаки, минимум 3:1</th>
+<th scope="col">Линии к фону</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Морская</td>
+<td>4,594 — предупреждение</td>
+<td>4,028 — контур окна</td>
+<td>4,528</td>
+</tr>
+<tr>
+<td>Ирис светлый</td>
+<td>4,611 — предупреждение</td>
+<td>3,327 — контур окна</td>
+<td>4,528</td>
+</tr>
+<tr>
+<td>Ирис тёмный</td>
+<td>7,496 — текст при нажатии</td>
+<td>4,147 — контур поля</td>
+<td>7,186</td>
+</tr>
+<tr>
+<td>Песок светлый</td>
+<td>4,829 — норма</td>
+<td>3,396 — контур окна</td>
+<td>4,317</td>
+</tr>
+<tr>
+<td>Песок тёмный</td>
+<td>8,236 — текст при нажатии</td>
+<td>4,148 — контур поля</td>
+<td>7,199</td>
+</tr>
+</tbody>
+</table></div>
+<p>У светлого «Песка» одна из линий даёт меньше 4,5:1. Подпись этой линии обычным мелким текстом того же цвета не прошла бы порог. В образце цветом ряда отмечен маркер, а название и число используют цвет основного текста. В реальной программе проверьте толщину линий, области пересечения, прозрачные слои и фон под каждым элементом.</p>
+<h3 id="colorrefs-4">Три способа показать данные</h3>
+<h4 id="colorrefs-5">Линии разных объектов</h4>
+<p><a href="https://sronpersonalpages.nl/~pault/">Пол Тол, схемы Bright и Light, рисунки 1 и 8</a> приводит наборы для категорий. Он отдельно выделяет три оттенка Bright с контрастом не ниже 4,5:1 к белому. Они использованы для линий на светлых фонах. Из Light, которую автор предложил для заполнения подписанных ячеек, выбраны три цвета для тёмного графика. Это наша адаптация.</p>
+<div class="table" tabindex="0" role="region" aria-label="Таблица. При необходимости прокрутите по горизонтали"><table>
+<thead>
+<tr>
+<th scope="col">Ряд</th>
+<th scope="col">Bright</th>
+<th scope="col">Light</th>
+<th scope="col">Дополнительный признак</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#4477AA"></i>#4477AA</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#77AADD"></i>#77AADD</code></td>
+<td>Сплошная линия, круг</td>
+</tr>
+<tr>
+<td>B</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#228833"></i>#228833</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#44BB99"></i>#44BB99</code></td>
+<td>Штрихи, квадрат</td>
+</tr>
+<tr>
+<td>C</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#AA3377"></i>#AA3377</code></td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#FFAABB"></i>#FFAABB</code></td>
+<td>Пунктир, треугольник</td>
+</tr>
+</tbody>
+</table></div>
+<p>Для каждой тройки конструктор вычисляет минимальный контраст с фактическим фоном окна и выбирает тройку с большим минимумом. При результате ниже 3:1 появляется предупреждение. Попробуйте задать фон окна <code class="swatch"><i aria-hidden="true" style="background:#777777"></i>#777777</code>. Проверяйте также, не воспринимает ли оператор зелёную линию как признак нормы. Каждому ряду нужны своя подпись и <a href="https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html">признак помимо цвета</a>.</p>
+<h4 id="colorrefs-6">Уровни одной величины</h4>
+<p><a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0199239">Nuñez, Anderton и Renslow, 2018</a> разработали cividis для научных данных. При оптимизации учли восприятие при нарушении красно-зелёного цветоразличения и стремились к равномерному изменению воспринимаемой светлоты. Из <a href="https://raw.githubusercontent.com/pnnl/cmaputil/a153df50156b3a7bf93d44abae6696a7b01cd47a/colormaps/cividisHexValues.txt">таблицы PNNL на 256 цветов</a> выбраны девять опорных значений. Индексы от нуля получены округлением <code>i × 255 / 8</code> для i от 0 до 8.</p>
+<div class="table" tabindex="0" role="region" aria-label="Таблица. При необходимости прокрутите по горизонтали"><table>
+<thead>
+<tr>
+<th scope="col">Загрузка ЦП, %</th>
+<th scope="col">Индекс</th>
+<th scope="col">Цвет</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#00204C"></i>#00204C</code></td>
+</tr>
+<tr>
+<td>12,5</td>
+<td>32</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#06366E"></i>#06366E</code></td>
+</tr>
+<tr>
+<td>25</td>
+<td>64</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#414D6B"></i>#414D6B</code></td>
+</tr>
+<tr>
+<td>37,5</td>
+<td>96</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#60646E"></i>#60646E</code></td>
+</tr>
+<tr>
+<td>50</td>
+<td>128</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#7C7B78"></i>#7C7B78</code></td>
+</tr>
+<tr>
+<td>62,5</td>
+<td>159</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#9B9377"></i>#9B9377</code></td>
+</tr>
+<tr>
+<td>75</td>
+<td>191</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#BCAE6E"></i>#BCAE6E</code></td>
+</tr>
+<tr>
+<td>87,5</td>
+<td>223</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#DFCB5D"></i>#DFCB5D</code></td>
+</tr>
+<tr>
+<td>100</td>
+<td>255</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#FFE945"></i>#FFE945</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Девять образцов — выбор для демонстрации. Если решение зависит от порога 85 %, подпишите этот порог и покажите число. Оператору будет трудно определить разницу между 84 и 86 % по одной заливке.</p>
+<h4 id="colorrefs-7">Отклонение от задания</h4>
+<p>У <a href="https://sronpersonalpages.nl/~pault/">схемы Sunset, рисунок 13</a> взяты все 11 цветов в авторском порядке. В примере вычисляется разность «измерение минус задание». Центр означает совпадение с заданием. Фиксируйте одинаковые границы для сравниваемых прогонов.</p>
+<div class="table" tabindex="0" role="region" aria-label="Таблица. При необходимости прокрутите по горизонтали"><table>
+<thead>
+<tr>
+<th scope="col">Отклонение, °C</th>
+<th scope="col">Цвет</th>
+<th scope="col">Отклонение, °C</th>
+<th scope="col">Цвет</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>−5</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#364B9A"></i>#364B9A</code></td>
+<td>+1</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#FEDA8B"></i>#FEDA8B</code></td>
+</tr>
+<tr>
+<td>−4</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#4A7BB7"></i>#4A7BB7</code></td>
+<td>+2</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#FDB366"></i>#FDB366</code></td>
+</tr>
+<tr>
+<td>−3</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#6EA6CD"></i>#6EA6CD</code></td>
+<td>+3</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#F67E4B"></i>#F67E4B</code></td>
+</tr>
+<tr>
+<td>−2</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#98CAE1"></i>#98CAE1</code></td>
+<td>+4</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#DD3D2D"></i>#DD3D2D</code></td>
+</tr>
+<tr>
+<td>−1</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#C2E4EF"></i>#C2E4EF</code></td>
+<td>+5</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#A50026"></i>#A50026</code></td>
+</tr>
+<tr>
+<td>0</td>
+<td><code class="swatch"><i aria-hidden="true" style="background:#EAECCC"></i>#EAECCC</code></td>
+<td>Нет данных</td>
+<td>Штриховка и текст</td>
+</tr>
+</tbody>
+</table></div>
+<p>В оригинале для плохих данных предложен белый. В образце для отсутствующих измерений предусмотрены самостоятельные штриховка и подпись, видимые на обоих фонах. Для двух шкал с заливками общий балл за контраст не вычисляется. Нужны подписи, границы там, где важно различать интервалы, и доступ к точным значениям.</p>
+<h3 id="colorrefs-8">Чего расчёт не показывает</h3>
+<p>В <a href="https://idl.cs.washington.edu/files/2018-QuantitativeColor-CHI.pdf#page=1">экспериментах Liu и Heer, 2018</a> участники сравнивали расстояние между цветами в тройках из девяти шкал. Точность и время зависели от того, какие цвета требовалось различить. Результаты такого эксперимента нельзя переносить напрямую на чтение графика в диспетчерской. Новые сочетания в конструкторе прошли численную проверку. Собственных испытаний этих вариантов с операторами пока нет.</p>
+<p>Для первой проверки дайте человеку одинаковую задачу в двух темах. Попросите найти активное поле и ошибку, проследить ряд после пересечения, прочитать величину с единицей и отличить −1, 0, +1 от пропуска. Повторите без различения оттенков и с клавиатуры. Отдельно запишите неверный первый выбор, подмену ряда, ошибку знака и пропуск, принятый за ноль. При смене темы сохраните тот же шрифт, масштаб и данные. <a href="#tests">Методика испытаний</a>.</p>
+<p>Источники и границы их применения собраны в <a href="#bibliography">библиографии</a>. Уведомления об использовании исходных цветовых таблиц доступны в конструкторе в разделе «Цвета → Лицензии».</p>
 <a class="back" href="#top">↑ В начало</a></section></main></div></body></html>
