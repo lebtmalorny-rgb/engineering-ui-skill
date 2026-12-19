@@ -109,7 +109,7 @@ const EngineeringUI = (() => {
   function documentText(data,prompt=false,client){
     const p=validate(data),sc=profiles[p.scenario],s=summary(p),who=client===undefined?p.client:client;
     insist(own(clients,who),'Неизвестный клиент');
-    const out=[],pairs=colors(p),low=pairs.filter(c=>!c.pass);
+    const out=[],pairs=colors(p),low=pairs.filter(c=>!c.pass),colorSet=preset(p);
     const [field,command,hint,feedback]=sc.copy;
     if(prompt){
       if(clients[who])out.push(clients[who]);
@@ -126,7 +126,8 @@ const EngineeringUI = (() => {
       'Пример формулировок для учебных данных. Сверь объекты, числа и доступные действия с продуктом.','',
       '- Контекст или поле — «'+field+'»','- Рядом с действием — «'+hint+'»',
       '- Кнопка — «'+command+'»','- Обратная связь — «'+feedback+'»',
-      '','## Палитра · '+(palette.titles[preset(p)]||'Свои цвета'),'',
+      '','## Палитра · '+(palette.titles[colorSet]||'Свои цвета'),'',
+      ...(palette.referenceThemes[colorSet]?['Палитра служит ориентиром для цвета. Компоновка зависит от задачи пользователя и компонентов продукта.','']:[]),
       'Ориентиры для веба — 4,5:1 для обычного текста и 3:1 для существенных нетекстовых признаков. Сравнение без округления. Проверены пары образца, фактическую вёрстку нужно проверить отдельно.','');
     if(prompt){
       for(const [name,entries] of palette.groups){

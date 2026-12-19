@@ -24,6 +24,25 @@ async function test(){
   click('#theme');
   assert.notEqual($('#theme').getAttribute('aria-pressed'),savedTheme);
   assert.equal($('#specimen').style.getPropertyValue('--bg'),originalPreview);
+  assert.equal($('#preset').value,'light');
+  assert($('#vmExample').hidden);
+  const chromeTheme=$('#theme').getAttribute('aria-pressed');
+  click('[data-tab=palette]');
+  for(const [key,theme,accent] of [['vcLight','light','#0079AD'],['vcDark','dark','#2EC0FF'],['graphite','graphite','#35D487']]){
+    set('preset',key);
+    assert.equal($('#specimen').style.getPropertyValue('--primary'),accent);
+    assert.equal($('#theme').getAttribute('aria-pressed'),chromeTheme);
+    assert.equal(doc.querySelectorAll('.bad').length,0);
+    assert(!$('#vmExample').hidden);
+    assert.equal($('#vmExample').getAttribute('href'),'examples/vm-panel.html#vc-'+theme+'-vm');
+    click('[data-tab=output]');
+    assert($('#result').value.includes('Палитра служит ориентиром'));
+    click('[data-tab=palette]');
+  }
+  set('preset','light');
+  assert($('#vmExample').hidden);
+  assert(!$('#vmExample').hasAttribute('href'));
+  click('[data-tab=plan]');
   const controls=[...doc.querySelectorAll('button,select,textarea,input')].filter(e=>!e.closest('[hidden],details'));
   assert.deepEqual(controls.slice(controls.indexOf($('#context'))+1,controls.indexOf($('#copy'))).map(e=>e.id),['mode','client']);
   for(const domain of ['calc','admin']){

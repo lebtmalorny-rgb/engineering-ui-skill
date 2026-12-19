@@ -3,7 +3,7 @@
 const fs=require('node:fs');
 const api=require('./engine.js');
 function run([cmd,arg,extra,...tail]){
-  const help='node run.js list | palette light|dark|teal|example | spec SCENARIO [TITLE] | report PROJECT.json | prompt PROJECT.json [codex|opencode|claude|plain] | contrast "#RRGGBB" "#RRGGBB"';
+  const help='node run.js list | palette '+Object.keys(api.palettes).join('|')+' | spec SCENARIO [TITLE] | report PROJECT.json | prompt PROJECT.json [codex|opencode|claude|plain] | contrast "#RRGGBB" "#RRGGBB"';
   if(!cmd||cmd==='--help')return help;
   if(tail.length)throw Error(help);
   if(cmd==='list' && !arg)return Object.entries(api.profiles).map(([key,v])=>key+' · '+v.label).join('\n');

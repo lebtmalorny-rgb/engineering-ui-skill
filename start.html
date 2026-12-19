@@ -194,6 +194,7 @@ footer.wrap{padding:20px 0 27px}
     <div class="split paletteGrid">
       <div class="card">
         <label for="preset">Палитра</label><select id="preset"></select>
+        <p class="hint"><a class="link" id="vmExample" hidden target="_blank" rel="noopener">Посмотреть на примере ВМ ↗</a></p>
         <p id="hexHint" class="hint">Формат #RRGGBB</p>
         <div id="colors"></div>
       </div>
@@ -252,12 +253,35 @@ const Palette = (() => {
     danger:'#FDA9A3',onDanger:'#431310',selected:'#213857',focus:'#D2ABFF',
     normal:'#86EFAC',warn:'#FCD34D',error:'#FCA5A5'
   };
+  const vcLight={
+    canvas:'#FCFCFD',bg:'#FFFFFF',ink:'#21333B',sub:'#3A4D55',edge:'#70858F',
+    primary:'#0079AD',hover:'#006794',pressed:'#005478',onPrimary:'#FFFFFF',
+    danger:'#B42330',onDanger:'#FFFFFF',selected:'#E0F6FF',focus:'#7543CD',
+    normal:'#0B7148',warn:'#92400E',error:'#B42330'
+  };
+  const vcDark={
+    canvas:'#1B2B32',bg:'#21333B',ink:'#E3EAED',sub:'#CBD4D8',edge:'#7C98A7',
+    primary:'#2EC0FF',hover:'#69D3FF',pressed:'#17A6E5',onPrimary:'#092839',
+    danger:'#FFA39E',onDanger:'#4B0A11',selected:'#004B6B',focus:'#E5B6FF',
+    normal:'#6BDFAD',warn:'#FFCF83',error:'#FF9C9C'
+  };
+  const graphite={
+    ...vcDark,canvas:'#070C17',bg:'#101827',ink:'#F1F5FB',sub:'#A4B4CB',edge:'#7588A6',
+    primary:'#35D487',hover:'#5DE3A3',pressed:'#26BA73',onPrimary:'#071D19',
+    selected:'#12322D',focus:'#C2CCFF'
+  };
   const palettes={
     light,dark,
     teal:{...light,canvas:'#EFF5F4',ink:'#142E3D',sub:'#405D63',edge:'#617E83',primary:'#096756',hover:'#055143',pressed:'#073D35',selected:'#DDF3EE'},
+    vcLight,vcDark,graphite,
     example:{...light,normal:'#22C55E',warn:'#FFA500',error:'#FF0000'}
   };
-  const titles={light:'Светлая · синяя',dark:'Тёмная · голубая',teal:'Светлая · бирюзовая',example:'Пример с низким контрастом'};
+  const titles={
+    light:'Светлая · синяя',dark:'Тёмная · голубая',teal:'Светлая · бирюзовая',
+    vcLight:'vCenter · светлая',vcDark:'vCenter · тёмная',graphite:'Графит · тёмная',
+    example:'Пример с низким контрастом'
+  };
+  const referenceThemes={vcLight:'light',vcDark:'dark',graphite:'graphite'};
   // Required pairs depend on actual adjacency. These describe the specimen, not every possible use.
   const pairs=[
     ['Текст окна','ink','bg'],['Подсказка','sub','bg'],['Заголовок на рабочем столе','ink','canvas'],
@@ -270,7 +294,7 @@ const Palette = (() => {
     ['Фокус в окне','focus','bg',3],['Фокус на рабочем столе','focus','canvas',3],['Фокус на выборе','focus','selected',3],
     ['Норма','normal','bg'],['Предупреждение','warn','bg'],['Ошибка','error','bg']
   ];
-  return {groups,names,palettes,titles,pairs};
+  return {groups,names,palettes,titles,referenceThemes,pairs};
 })();
 if(typeof module!=='undefined')module.exports=Palette;
 </script>
@@ -497,7 +521,7 @@ const EngineeringUI = (() => {
   function documentText(data,prompt=false,client){
     const p=validate(data),sc=profiles[p.scenario],s=summary(p),who=client===undefined?p.client:client;
     insist(own(clients,who),'Неизвестный клиент');
-    const out=[],pairs=colors(p),low=pairs.filter(c=>!c.pass);
+    const out=[],pairs=colors(p),low=pairs.filter(c=>!c.pass),colorSet=preset(p);
     const [field,command,hint,feedback]=sc.copy;
     if(prompt){
       if(clients[who])out.push(clients[who]);
@@ -514,7 +538,8 @@ const EngineeringUI = (() => {
       'Пример формулировок для учебных данных. Сверь объекты, числа и доступные действия с продуктом.','',
       '- Контекст или поле — «'+field+'»','- Рядом с действием — «'+hint+'»',
       '- Кнопка — «'+command+'»','- Обратная связь — «'+feedback+'»',
-      '','## Палитра · '+(palette.titles[preset(p)]||'Свои цвета'),'',
+      '','## Палитра · '+(palette.titles[colorSet]||'Свои цвета'),'',
+      ...(palette.referenceThemes[colorSet]?['Палитра служит ориентиром для цвета. Компоновка зависит от задачи пользователя и компонентов продукта.','']:[]),
       'Ориентиры для веба — 4,5:1 для обычного текста и 3:1 для существенных нетекстовых признаков. Сравнение без округления. Проверены пары образца, фактическую вёрстку нужно проверить отдельно.','');
     if(prompt){
       for(const [name,entries] of palette.groups){
@@ -665,6 +690,10 @@ if(typeof module!=='undefined')module.exports=EngineeringUI;
       holder.append(row);
     }
     by('preset').value=api.preset(p);
+    const reference=api.palette.referenceThemes[by('preset').value];
+    by('vmExample').hidden=!reference;
+    if(reference)by('vmExample').href='examples/vm-panel.html#vc-'+reference+'-vm';
+    else by('vmExample').removeAttribute('href');
     preview();
   }
   function invalid(){

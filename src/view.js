@@ -117,6 +117,10 @@
       holder.append(row);
     }
     by('preset').value=api.preset(p);
+    const reference=api.palette.referenceThemes[by('preset').value];
+    by('vmExample').hidden=!reference;
+    if(reference)by('vmExample').href='examples/vm-panel.html#vc-'+reference+'-vm';
+    else by('vmExample').removeAttribute('href');
     preview();
   }
   function invalid(){

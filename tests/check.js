@@ -22,7 +22,9 @@ try{
   assert(api.contrast('#767676','#FFFFFF')>4.5);
   assert(api.contrast('#777777','#FFFFFF')<4.5);
   assert.equal(api.contrast('#FF0000','#FFFFFF').toFixed(4),'3.9985');
-  for(const key of ['light','dark','teal','example']){
+  const references=['vcLight','vcDark','graphite'];
+  for(const key of ['light','dark','teal',...references,'example']){
+    assert(api.palettes[key] && api.palette.titles[key],key);
     const colors=api.palettes[key],pairs=api.colors({...api.fresh(),colors}),bad=pairs.filter(c=>!c.pass);
     assert.equal(Object.keys(colors).length,16);
     assert.equal(pairs.length,23);
@@ -38,6 +40,16 @@ try{
   }
   check(2,process.execPath,[cli,'palette','constructor']);
   const blank=api.fresh();
+  for(const key of references){
+    const p={...blank,colors:{...api.palettes[key]}};
+    assert.equal(api.preset(api.validate(p)),key);
+    assert(check(0,process.execPath,[cli,'--help']).includes(key));
+    for(const prompt of [true,false]){
+      const text=api.documentText(p,prompt);
+      assert(text.includes(api.palette.titles[key]));
+      assert.equal(text.split('## Палитра')[0],api.documentText(blank,prompt).split('## Палитра')[0]);
+    }
+  }
   const legacy={...blank,version:1,colors:{bg:'#111827',normal:'#86EFAC',warn:'#FCD34D',error:'#ABCDEF'},reviews:{U3:{status:'pass',note:'до обновления'}}};
   const migrated=api.validate(legacy);
   assert.equal(migrated.version,2);
@@ -59,6 +71,8 @@ try{
   const prefixes={codex:'$engineering-ui',opencode:'@engineering-ui',claude:'/engineering-ui'};
   for(const scenario of keys){
     const p=api.fresh(scenario);
+    assert.equal(api.preset(p),'light');
+    assert.doesNotMatch(api.documentText(p,true),/vCenter|Графит/i);
     const sc=api.profiles[scenario];
     assert.equal(sc.states.length,sc.demo.length);assert.equal(sc.zones.length,4);
     for(const platform of ['web','desktop']){

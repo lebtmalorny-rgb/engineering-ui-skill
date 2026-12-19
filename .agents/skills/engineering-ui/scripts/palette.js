@@ -20,12 +20,35 @@ const Palette = (() => {
     danger:'#FDA9A3',onDanger:'#431310',selected:'#213857',focus:'#D2ABFF',
     normal:'#86EFAC',warn:'#FCD34D',error:'#FCA5A5'
   };
+  const vcLight={
+    canvas:'#FCFCFD',bg:'#FFFFFF',ink:'#21333B',sub:'#3A4D55',edge:'#70858F',
+    primary:'#0079AD',hover:'#006794',pressed:'#005478',onPrimary:'#FFFFFF',
+    danger:'#B42330',onDanger:'#FFFFFF',selected:'#E0F6FF',focus:'#7543CD',
+    normal:'#0B7148',warn:'#92400E',error:'#B42330'
+  };
+  const vcDark={
+    canvas:'#1B2B32',bg:'#21333B',ink:'#E3EAED',sub:'#CBD4D8',edge:'#7C98A7',
+    primary:'#2EC0FF',hover:'#69D3FF',pressed:'#17A6E5',onPrimary:'#092839',
+    danger:'#FFA39E',onDanger:'#4B0A11',selected:'#004B6B',focus:'#E5B6FF',
+    normal:'#6BDFAD',warn:'#FFCF83',error:'#FF9C9C'
+  };
+  const graphite={
+    ...vcDark,canvas:'#070C17',bg:'#101827',ink:'#F1F5FB',sub:'#A4B4CB',edge:'#7588A6',
+    primary:'#35D487',hover:'#5DE3A3',pressed:'#26BA73',onPrimary:'#071D19',
+    selected:'#12322D',focus:'#C2CCFF'
+  };
   const palettes={
     light,dark,
     teal:{...light,canvas:'#EFF5F4',ink:'#142E3D',sub:'#405D63',edge:'#617E83',primary:'#096756',hover:'#055143',pressed:'#073D35',selected:'#DDF3EE'},
+    vcLight,vcDark,graphite,
     example:{...light,normal:'#22C55E',warn:'#FFA500',error:'#FF0000'}
   };
-  const titles={light:'Светлая · синяя',dark:'Тёмная · голубая',teal:'Светлая · бирюзовая',example:'Пример с низким контрастом'};
+  const titles={
+    light:'Светлая · синяя',dark:'Тёмная · голубая',teal:'Светлая · бирюзовая',
+    vcLight:'vCenter · светлая',vcDark:'vCenter · тёмная',graphite:'Графит · тёмная',
+    example:'Пример с низким контрастом'
+  };
+  const referenceThemes={vcLight:'light',vcDark:'dark',graphite:'graphite'};
   // Required pairs depend on actual adjacency. These describe the specimen, not every possible use.
   const pairs=[
     ['Текст окна','ink','bg'],['Подсказка','sub','bg'],['Заголовок на рабочем столе','ink','canvas'],
@@ -38,6 +61,6 @@ const Palette = (() => {
     ['Фокус в окне','focus','bg',3],['Фокус на рабочем столе','focus','canvas',3],['Фокус на выборе','focus','selected',3],
     ['Норма','normal','bg'],['Предупреждение','warn','bg'],['Ошибка','error','bg']
   ];
-  return {groups,names,palettes,titles,pairs};
+  return {groups,names,palettes,titles,referenceThemes,pairs};
 })();
 if(typeof module!=='undefined')module.exports=Palette;
