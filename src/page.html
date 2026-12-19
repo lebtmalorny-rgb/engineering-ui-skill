@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Инженерный UI · Проектирование и проверка</title>
+<style>/* theme */</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div class="brand"><svg viewBox="0 0 40 40" width="39" height="39" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#72e0c3"/><path d="M10 10H30V30H10Z M10 16H30 M17 16V30" fill="none" stroke="#112d38" stroke-width="2.5"/><path d="M21 23.5l2 2 4-5" stroke="#112d38" fill="none" stroke-width="2"/></svg> Инженерный UI</div>
+    <span class="offline">Локальный режим</span>
+    <div class="tools"><button id="open">Открыть JSON</button><input hidden id="file" type="file" accept="application/json,.json">
+    <button id="save">Сохранить JSON</button><button class="mint" id="download">Скачать .md</button></div>
+  </div>
+</header>
+<div class="strip"><nav class="wrap" aria-label="Разделы">
+  <button data-tab="plan" aria-current="page">Проект</button>
+  <button data-tab="audit">Проверки <span class="badge" id="navCount"></span></button>
+  <button data-tab="palette">Контраст</button>
+  <button data-tab="output">Задание и отчёт</button>
+</nav></div>
+<main class="wrap">
+  <div id="notice" role="status" aria-live="polite"></div>
+  <section id="plan">
+    <div class="heading"><div><h1>Соберите задание для интерфейса</h1><p>Выберите сценарий и добавьте контекст. Готовый текст можно передать AI-агенту.</p></div><button id="reset">Новый проект</button></div>
+    <div class="split">
+      <div class="card params">
+        <h2>Параметры проекта</h2>
+        <fieldset><legend>Рабочее место</legend><div class="segment"><button data-domain="admin" aria-pressed="true">Администрирование</button><button data-domain="calc" aria-pressed="false">Расчёты</button></div></fieldset>
+        <label>Сценарий<select id="scenario"></select></label>
+        <label>Название проекта<input id="title" maxlength="120" autocomplete="off"></label>
+        <div class="duo"><label>Режим<select id="mode"></select></label><label>Платформа<select id="platform"></select></label></div>
+        <label>Задача пользователя<textarea rows="3" id="goal" maxlength="800"></textarea></label>
+        <label>Материалы и ограничения<textarea id="context" rows="3" maxlength="2500" placeholder="Например, роль оператора, путь к макету, платформа, действующие компоненты"></textarea></label>
+        <p class="hint">Не вставляйте пароли, токены и персональные данные.</p>
+      </div>
+      <div class="right">
+        <div class="card">
+          <p class="eyebrow">Предлагаемая структура</p>
+          <h2 class="big" id="currentTitle"></h2>
+          <p id="currentGoal"></p>
+          <div class="diagram" aria-label="Схема основных зон">
+            <div><b>01 · Контекст</b><span id="zone0"></span></div>
+            <div><b>02 · Рабочая область</b><span id="zone1"></span></div>
+            <div><b>03 · Детали</b><span id="zone2"></span></div>
+            <div><b>04 · Контроль</b><span id="zone3"></span></div>
+          </div>
+          <div class="warning"><strong>Главный риск</strong><div id="risk"></div></div>
+          <h3>Учебный пример <small id="position"></small></h3>
+          <div id="steps" aria-label="Шаги учебного сценария"></div>
+          <p class="event" id="event" aria-live="polite"></p>
+          <p class="hint" id="remedy"></p>
+        </div>
+        <div class="card handoff">
+          <div class="row"><label>Клиент<select id="client"></select></label><button class="primary" id="copy">Скопировать задание</button></div>
+          <button class="link" data-go="output">Просмотреть текст задания →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="audit" hidden>
+    <div class="heading"><div><h1>Проверка сценария</h1><p id="auditTitle"></p></div><button class="primary" data-go="output" id="toReport">Открыть отчёт</button></div>
+    <div class="card reviewBar"><div><b id="progress"></b><p class="hint" id="progressText" aria-live="polite"></p></div><label>Фильтр<select id="filter"><option value="all">Все пункты</option><option value="P0">Критические риски</option><option value="unknown">Не проверено</option><option value="fail">Проблемы</option></select></label></div>
+    <p>Отметьте фактический исход и укажите, на чём основан вывод. P0 — риск опасной ошибки, P1 — существенный барьер, P2 — лишняя нагрузка.</p>
+    <div id="items"></div>
+    <p id="empty" hidden>Нет пунктов с таким фильтром. <button class="link" id="all">Показать все</button></p>
+  </section>
+  <section id="palette" hidden>
+    <div class="heading"><div><h1>Контраст статусов</h1><p>Обычный текст на непрозрачном фоне. Сравнение с 4,5:1 выполняется до округления.</p></div></div>
+    <div class="split">
+      <div class="card">
+        <h2>Текст и фон</h2>
+        <label>Исходная палитра<select id="preset"><option value="light">Светлая</option><option value="dark">Тёмная</option><option value="example">Пример из UI UX Pro Max</option><option disabled value="custom">Свои цвета</option></select></label>
+        <div id="colors"></div>
+        <p class="hint">Укажите цвет в формате #RRGGBB. В проекте сохраняется одна палитра.</p>
+      </div>
+      <div class="card"><h2>Проверка цветовых пар</h2><div id="pairs" aria-live="polite"></div>
+      <p>Оценка относится к выбранным цветам. Для реального экрана измерьте фон и текст также при наведении, выборе и фокусе.</p>
+      <p class="hint">Согласно WCAG 2.2, 1.4.3 для обычного текста уровня AA. Это один из критериев доступности. Добавляйте подпись состояния независимо от цвета.</p>
+      <button class="link" data-go="output">К документу с результатами →</button></div>
+    </div>
+  </section>
+  <section id="output" hidden>
+    <div class="heading"><div><h1>Задание и отчёт</h1><p>Скопируйте задание в чат или сохраните отчёт вместе с проектом.</p></div></div>
+    <div class="card">
+      <div class="outputOpts"><label>Документ<select id="format"><option value="prompt">Задание для агента</option><option value="md">Отчёт Markdown</option></select></label><label id="agentLabel">Клиент<select id="client2"></select></label><button class="primary" id="copyText">Скопировать текст</button><button id="saveText">Скачать текст</button></div>
+      <p class="hint" id="explain"></p>
+      <textarea id="result" readonly aria-label="Сформированный текст" spellcheck="false" rows="26"></textarea>
+    </div>
+  </section>
+</main>
+<footer class="wrap"><span>Инженерный UI · 1.0</span><span id="dirty">Данные хранятся только в открытой вкладке. Для продолжения сохраните JSON.</span></footer>
+<script>/* catalog */</script>
+<script>/* engine */</script>
+<script>/* view */</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+node_modules/
+.DS_Store
+*.log
+.env
+*.swp
+*.tmp
+__pycache__/
+*.pyc
