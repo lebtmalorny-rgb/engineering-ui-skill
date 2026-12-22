@@ -11,7 +11,7 @@
 <body>
 <header>
   <div class="wrap top">
-    <div class="brand"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><rect width="36" height="36" rx="8" fill="var(--primary)"/><path d="M8 9H28V27H8Z M8 15H28 M15 15V27 M19 21l2 2 4-5" stroke="var(--onPrimary)" stroke-width="2" fill="none"/></svg>Инженерный UI</div>
+    <div class="brand"><svg viewBox="0 0 36 36" width="26" height="26" aria-hidden="true"><path d="M8 9H28V27H8Z M8 15H28 M15 15V27 M19 21l2 2 4-5" stroke="var(--primary)" stroke-width="2" fill="none"/></svg>Инженерный UI</div>
     <div class="tools">
       <button id="open">Открыть проект</button><input hidden id="file" type="file" accept="application/json,.json">
       <button id="save">Сохранить проект</button>
@@ -46,6 +46,7 @@
           <div class="duo"><label>Режим<select id="mode" aria-describedby="modeHint"></select></label><label>Клиент<select id="client"></select></label></div>
           <p class="hint" id="modeHint"></p>
           <div class="row"><button class="primary" id="copy">Скопировать задание</button><button class="link" data-go="output">Просмотреть</button></div>
+          <div class="copyStatus" id="planCopyStatus" role="status"></div>
         </div>
         <div class="card">
           <h2>Пример для сценария</h2>
@@ -163,8 +164,8 @@
                 <div class="plotLevels"><span>100</span><span>50</span><span>0</span></div>
                 <svg viewBox="0 0 420 148" focusable="false" fill="none">
                   <path d="M10 10H410M10 74H410" stroke="var(--edge)" stroke-opacity=".5" stroke-dasharray="2 4"/>
-                  <path d="M10 10V138H410" stroke="var(--edge)" stroke-width="1.5"/>
-                  <g id="traces" stroke-width="3.5" stroke-linejoin="round"></g>
+                  <path d="M10 10V138H410" stroke="var(--edge)" stroke-width="1"/>
+                  <g id="traces" stroke-width="1.75" stroke-linejoin="round"></g>
                 </svg>
                 <div class="plotTimes"><span>12:00</span><span>14:00</span><span>16:00</span></div>
               </div>
@@ -219,13 +220,15 @@
         <span class="caption">Учебные данные</span>
       </div>
       <div class="reading"><span>Подача · <code>T-01</code></span><strong>−8,05 °C</strong></div>
-      <svg viewBox="-10 -3 456 126" role="img" aria-label="Температура подачи за 15 минут снизилась с минус 6 до минус 8,05 градуса Цельсия">
-        <path d="M42 14H429 M42 51H429 M42 88H429" fill="none" stroke="var(--edge)" stroke-dasharray="3 4"/>
-        <g fill="currentColor" text-anchor="end"><text x="33" y="19">−6</text><text x="33" y="56">−8</text><text x="33" y="93">−10</text></g>
-        <g fill="currentColor"><text x="42" y="113">11:00</text><text x="171" text-anchor="middle" y="113">11:05</text><text x="300" text-anchor="middle" y="113">11:10</text><text x="429" text-anchor="end" y="113">11:15</text></g>
-        <path d="M42 14 L68 26 94 22 119 33 145 42 171 37 197 47 223 44 248 61 274 56 300 65 326 56 352 60 377 51 403 56 429 51.925" fill="none" stroke="var(--primary)" stroke-linejoin="round" stroke-width="3"/>
-        <circle cx="429" cy="51.925" r="5" fill="var(--primary)"/>
-      </svg>
+      <div class="chartAxes typeChart" role="img" aria-label="С 11:00 до 11:15 температура подачи снизилась с минус 6 до минус 8,05 градуса Цельсия">
+        <div class="plotLevels"><span>−6</span><span>−8</span><span>−10</span></div>
+        <svg viewBox="35 1.667 401 98.666" aria-hidden="true" fill="none">
+          <path d="M42 14H429 M42 51H429 M42 88H429" stroke="var(--edge)" stroke-opacity=".55" stroke-dasharray="3 4"/>
+          <path d="M42 14 L68 26 94 22 119 33 145 42 171 37 197 47 223 44 248 61 274 56 300 65 326 56 352 60 377 51 403 56 429 51.925" stroke="var(--primary)" stroke-linejoin="round" stroke-width="1.75"/>
+          <circle cx="429" cy="51.925" r="3" fill="var(--primary)"/>
+        </svg>
+        <div class="plotTimes"><span>11:00</span><span>11:05</span><span>11:10</span><span>11:15</span></div>
+      </div>
       <div class="typeTable" tabindex="0" role="region" aria-label="Температуры датчиков">
         <table>
           <thead><tr><th scope="col">Датчик</th><th scope="col">Замер, °C</th><th scope="col">Задано, °C</th></tr></thead>
@@ -256,6 +259,7 @@
     <div class="card">
       <h1>Задание и отчёт</h1>
       <div class="outputOpts"><label>Документ<select id="format"><option value="prompt">Задание для ИИ</option><option value="md">Отчёт Markdown</option></select></label><label id="agentLabel">Клиент<select id="client2"></select></label><button class="primary" id="copyText">Скопировать текст</button><button id="saveText">Скачать задание .txt</button><button id="download" hidden>Скачать отчёт .md</button></div>
+      <div class="copyStatus" id="outputCopyStatus" role="status"></div>
       <p class="hint" id="explain"></p>
       <textarea id="result" readonly aria-label="Сформированный текст" spellcheck="false" rows="26"></textarea>
     </div>

@@ -105,12 +105,14 @@ a:focus-visible,.table:focus-visible{outline-color:#D2ABFF}
 <div class="layout">
 <aside><div class="meta">Содержание</div>
 <div class="asideTitle">Инженерные<br>интерфейсы</div>
-<nav aria-label="Разделы исследования"><a class="label" href="#overview"><span>00</span>Обзор</a><a class="label" href="#work"><span>01</span>Рабочее место</a><a class="label" href="#skills"><span>02</span>Навыки и AI</a><a class="label" href="#science"><span>03</span>Эргономика</a><a class="label" href="#tests"><span>04</span>Испытания</a><a class="label" href="#forms"><span>05</span>Формы и текст</a><a class="label" href="#palette"><span>06</span>Цвет и состояния</a><a class="label" href="#modeling"><span>07</span>Модели и графики</a><a class="label" href="#industrial"><span>08</span>Панели и приборы</a><a class="label" href="#typography"><span>09</span>Шрифты и цифры</a><a class="label" href="#literature"><span>10</span>Обзор литературы</a><a class="label" href="#bibliography"><span>11</span>Библиография</a><a class="label" href="#focus"><span>12</span>Внимание оператора</a><a class="label" href="#colorrefs"><span>13</span>Готовые палитры</a></nav>
+<nav aria-label="Разделы исследования"><a class="label" href="#overview"><span>00</span>Обзор</a><a class="label" href="#work"><span>01</span>Рабочее место</a><a class="label" href="#skills"><span>02</span>Навыки и AI</a><a class="label" href="#science"><span>03</span>Эргономика</a><a class="label" href="#tests"><span>04</span>Испытания</a><a class="label" href="#forms"><span>05</span>Формы и текст</a><a class="label" href="#palette"><span>06</span>Цвет и состояния</a><a class="label" href="#modeling"><span>07</span>Модели и графики</a><a class="label" href="#industrial"><span>08</span>Панели и приборы</a><a class="label" href="#typography"><span>09</span>Шрифты и цифры</a><a class="label" href="#literature"><span>10</span>Обзор литературы</a><a class="label" href="#bibliography"><span>11</span>Библиография</a><a class="label" href="#focus"><span>12</span>Внимание оператора</a><a class="label" href="#colorrefs"><span>13</span>Готовые палитры</a><a class="label" href="#windows"><span>14</span>Окна, формы и меню</a></nav>
 <div class="meta">Ключевые примеры</div>
 <nav aria-label="Быстрые переходы" class="quick"><a href="../start.html#workspace">Возврат к работе</a><a href="forms-lab.html">Сравнить две формы</a><a href="#colorrefs">Палитры и шкалы</a><a href="#vm">Массовая операция</a><a href="#volume">Проверка расчёта</a><a href="../start.html#fonts">Сравнить шрифты</a><a href="#colors">Контраст статусов</a><a href="#catalog">19 AI-скиллов</a></nav>
 </aside><main><section id="overview"><div class="meta">Исследование UI · 19 декабря 2026</div><h1 class="chapter">Эргономика инженерных интерфейсов</h1><p>Исследование от 19 декабря 2026 года для двух рабочих мест — <strong>системного администратора</strong> и <strong>инженера, выполняющего расчёты</strong>. Основной сценарий — длительная работа за компьютером с таблицами, клавиатурой, несколькими окнами и фоновыми операциями.</p>
 <p><strong>Главный вывод.</strong> На каждом шаге специалист должен видеть, с каким объектом или набором данных работает, что изменится и чем подтверждён результат. В консоли это помогает избежать команды над чужими ресурсами. В расчётной программе — использования устаревшего ответа с новыми параметрами.</p>
 <nav class="paths" aria-label="Разделы по задачам">
+<a href="#windows"><em>Окна и меню</em>Подписи, поля и линии</a>
+<a href="../.agents/skills/engineering-ui/assets/parameter-window.html"><em>Канал измерения</em>Схема, форма и диалог</a>
 <a href="#colorrefs"><em>Готовые палитры</em>Откуда взяты цвета</a>
 <a href="../start.html#palette"><em>Сравнить цвета</em>Окна, кнопки и графики</a>
 <a href="#focus"><em>Внимание оператора</em>Какие данные оставить на виду</a>
@@ -3327,4 +3329,127 @@ a:focus-visible,.table:focus-visible{outline-color:#D2ABFF}
 <p>В <a href="https://idl.cs.washington.edu/files/2018-QuantitativeColor-CHI.pdf#page=1">экспериментах Liu и Heer, 2018</a> участники сравнивали расстояние между цветами в тройках из девяти шкал. Точность и время зависели от того, какие цвета требовалось различить. Результаты такого эксперимента нельзя переносить напрямую на чтение графика в диспетчерской. Новые сочетания в конструкторе прошли численную проверку. Собственных испытаний этих вариантов с операторами пока нет.</p>
 <p>Для первой проверки дайте человеку одинаковую задачу в двух темах. Попросите найти активное поле и ошибку, проследить ряд после пересечения, прочитать величину с единицей и отличить −1, 0, +1 от пропуска. Повторите без различения оттенков и с клавиатуры. Отдельно запишите неверный первый выбор, подмену ряда, ошибку знака и пропуск, принятый за ноль. При смене темы сохраните тот же шрифт, масштаб и данные. <a href="#tests">Методика испытаний</a>.</p>
 <p>Источники и границы их применения собраны в <a href="#bibliography">библиографии</a>. Уведомления об использовании исходных цветовых таблиц доступны в конструкторе в разделе «Цвета → Лицензии».</p>
+<a class="back" href="#top">↑ В начало</a></section><section id="windows"><div class="meta">Исследование UI · 22 декабря 2026</div><h2 class="chapter">Окна, формы, меню и подписи инженерных программ</h2><nav class="outline" aria-label="Содержание главы"><a href="#windows-1">Что изменилось в проекте</a> <a href="#windows-2">Как устроена форма</a> <a href="#windows-3">Меню и выбор параметра в Simulink</a> <a href="#windows-4">Шрифты, формулы и единицы</a> <a href="#windows-5">Штрих и направление</a> <a href="#windows-6">Где остаётся сообщение</a> <a href="#windows-7">Стартовые размеры и проверка</a></nav><p><strong>Начинать стоит с одной строки параметров.</strong> Если рядом с полем «Частота» одновременно видны значение, единица и причина ошибки, форму уже можно проверить на рабочей задаче. Общая линия начала полей, повторяемая высота строк и небольшое число акцентов позволяют показать десятки параметров. Крупная кнопка, плашка и рамка у каждого из них делают соседние значения менее заметными.</p>
+<p><a href="../.agents/skills/engineering-ui/assets/parameter-window.html">Открыть учебное окно с меню и схемой</a> · <a href="../start.html#fonts">Сравнить шрифты</a> · <a href="../start.html#scales">Посмотреть линии графика</a></p>
+<h3 id="windows-1">Что изменилось в проекте</h3>
+<p>В исходном конструкторе Engineering UI на одном экране соседствовали панели с радиусом 12 px и тенью, поля с радиусом 7 px и минимальной высотой 42 px, полужирные подписи и крупный заголовок. В образце шрифтов показание достигало 28 px при корневом кегле 16 px. Кривая имела толщину 3 единицы SVG, в образце трёх рядов — 3,5. При изменении ширины рисунка менялась и видимая толщина. При копировании текста окно могло прокрутиться к общему сообщению.</p>
+<p>В новой версии панели прямоугольные, подписи обычного начертания, базовая строка текста 14/20, поле начинается с 32 px, радиус поля 3 px. На графике тонкая сетка и кривые 1,75 CSS px при обычном масштабе. Подписи делений вынесены из масштабируемого рисунка. Ответ на копирование расположен под группой команд. Числа взяты из исходников конструктора. Влияние на скорость работы с участниками предстоит измерить.</p>
+<h3 id="windows-2">Как устроена форма</h3>
+<p><strong>Панель свойств.</strong> В <a href="https://www.mathworks.com/help/simulink/ug/edit-parameters-property-inspector.png">инспекторе Simulink</a> сверху видно, какому объекту принадлежат параметры. Вкладки отделяют свойства от параметров. Внутри одной колонки стоят и списки, и числовые поля. Слева короткая подпись, единица включена в неё. Участки с разным способом ввода сохраняют общую линию начала значений. Для русского варианта удобно проверить самую длинную подпись до выбора ширины панели. При нехватке места всю группу можно перевести на подписи сверху. <a href="https://fluent2.microsoft.design/components/web/react/core/field/usage">Рекомендации Fluent по полям</a> ограничивают уместность боковых подписей однотипными полями.</p>
+<p><strong>Отдельное окно.</strong> На снимке <a href="https://habrastorage.org/r/w1560/getpro/habr/upload_files/ebe/5f7/822/ebe5f7822c8415091558a22c235cd790.png">редактора линии передачи HyperLynx LineSim VX.2.10</a> слева показаны типы линии, справа — её свойства. Значения сопротивления и задержки выровнены по правому краю. Единицы стоят снаружи полей. Внизу общая полоса команд. Это <a href="https://habr.com/ru/articles/652601/">пример работы с моделью</a>, красные номера добавлены автором статьи. Для своего диалога достаточно повторить организацию колонок, избегая каскада вложенных рамок.</p>
+<p><strong>Состояние скрытого поля.</strong> В <a href="https://2025.help.altair.com/2025/feko/topics/feko/bank/error_feedback_feko_c_b-cadfeko-example1.htm">диалоге CADFEKO</a> ошибка ширины отмечена непосредственно у поля. На соседней вкладке остаётся виден значок ошибки на заголовке Geometry. Для собственного интерфейса полезно добавить постоянную строку исправления под значением и переход к полю с клавиатуры. Всплывающую подсказку легко потерять при движении указателя.</p>
+<p><strong>Пространство окна.</strong> На <a href="https://www.mathworks.com/help/matlab/matlab_env/desktop_default_layout.png">снимке MATLAB</a> лента команд, дерево файлов, таблица переменных и командное окно имеют общие границы. Цвет заголовка указывает на активное окно. В <a href="https://help.figma.com/hc/article_attachments/24378066735255">панелях Figma</a> применены небольшие заголовки секций, две колонки свойств, локальная подсветка выбора и тонкие разделители. У панелей разный внешний силуэт. В обоих случаях обычная строка обходится без собственной цветной рамки. Значение «SF Pro Text» в инспекторе Figma относится к содержимому выделенного слоя. По нему нельзя установить шрифт оболочки.</p>
+<h3 id="windows-3">Меню и выбор параметра в Simulink</h3>
+<div class="table" tabindex="0" role="region" aria-label="Таблица. При необходимости прокрутите по горизонтали"><table>
+<thead>
+<tr>
+<th scope="col">Элемент</th>
+<th scope="col">Что видно в материалах MathWorks</th>
+<th scope="col">Что перенести</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.mathworks.com/help/simulink/ug/understand-simulink-context-menu-architecture.html">Контекстное меню</a></td>
+<td>У модели и сигнала разные <a href="https://www.mathworks.com/help/simulink/ug/context-menu-popup-menu.png">наборы команд</a>. Внутри краткие названия, группы, пиктограммы и стрелка подменю у края</td>
+<td>Сохранять видимым объект вызова. Зарезервировать отдельные колонки под отметку, текст и стрелку. У активной строки один общий фон</td>
+</tr>
+<tr>
+<td><a href="https://www.mathworks.com/help/simulink/ug/edit-parameters-static-enumeration.png">Перечисление прямо на блоке</a></td>
+<td>У блока округления в покое видна функция. Раскрытие даёт вертикальный ряд вариантов рядом с блоком</td>
+<td>После выбора вернуть на схему компактное обозначение. Избегать постоянной полосы кнопок внутри каждого блока</td>
+</tr>
+<tr>
+<td><a href="https://www.mathworks.com/help/simulink/ug/edit-block-parameters.html">Связанные имена Goto и From</a></td>
+<td>Для Goto можно ввести новое имя. Список From даёт выбрать существующую метку. Видны <a href="https://www.mathworks.com/help/simulink/ug/edit-parameters-dynamic-enumeration-goto-block.png">редактирование имени</a> и <a href="https://www.mathworks.com/help/simulink/ug/edit-parameters-static-enumeration-from-block.png">раскрытый список</a></td>
+<td>Различать ввод нового имени и выбор ссылки. После переименования проверить связанные объекты</td>
+</tr>
+<tr>
+<td><a href="https://www.mathworks.com/help/simulink/slref/combobox.html">Combo Box для усиления</a></td>
+<td>В настройках <a href="https://www.mathworks.com/help/examples/simulink/ChangeGainUsingComboBoxBlockExample_01.png">раздельно заданы значения и подписи</a>. В <a href="https://www.mathworks.com/help/examples/simulink/ChangeGainUsingComboBoxBlockExample_02.gif">примере</a> список находится под схемой</td>
+<td>Сделать очевидным момент применения. При внешнем режиме с параметрами Inlined MathWorks отдельно предупреждает о возможном расхождении отображения с реально используемым коэффициентом. Проверять по независимому показанию</td>
+</tr>
+</tbody>
+</table></div>
+<p>Для часто меняемого свойства важно видеть и само значение. <a href="https://www.figma.com/blog/our-approach-to-designing-ui3/">Команда Figma описывает опыт с режимом наложения</a>. После замены названия значком пользователям приходилось ждать подсказку. Для нестандартного режима оставили список непосредственно в панели. Это аргумент в пользу явного значения там, где его приходится сверять.</p>
+<p>В вебе у <a href="https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/">кнопки меню</a> и <a href="https://www.w3.org/WAI/ARIA/apg/patterns/combobox/">комбинированного поля</a> разные назначения и клавиатурное поведение. На раскрытом списке проверьте различимость текущего значения, строки под курсором и черновика. Попробуйте длинную подпись у нижнего края окна, Escape и возврат фокуса.</p>
+<h3 id="windows-4">Шрифты, формулы и единицы</h3>
+<ul>
+<li><a href="https://www.mathworks.com/help/matlab/matlab_env/change-fonts.html">MATLAB</a> описывает для кода обычный моноширинный шрифт 10 pt. Одно логическое имя может дать разные реальные гарнитуры в редакторе и командном окне. У подписей команд своя роль.</li>
+<li>В <a href="https://support.ptc.com/help/mathcad/r12.0/en/PTC_Mathcad_Help/Tutorials/gs_tutorial/task2-3_formatting_math.html">PTC Mathcad Prime 12</a> для математической области указана Mathcad UniMath Prime, размер 11. В <a href="https://support.ptc.com/help/mathcad/r12.0/en/PTC_Mathcad_Help/about_labels.html">примере с буквой m</a> роль символа влияет на трактовку выражения. У дроби, индекса и единицы нужно проверять математическую вёрстку, копирование и смысл. На расчётном листе достаточно общей базовой линии и интервалов между группами.</li>
+<li>В <a href="https://www.mathworks.com/help/simulink/slref/model-appearance-parameters.html">Simulink</a> у надписей блоков, сигналов и аннотаций разные настройки. Для первого макета можно использовать одну гарнитуру. Имя блока — под символом, функция — внутри, метка линии — с просветом над прямым участком.</li>
+</ul>
+<h3 id="windows-5">Штрих и направление</h3>
+<p>В <a href="https://www.mathworks.com/help/simulink/ug/customize-model-appearance-with-colors.png">модели управления Simulink</a> несколько трактов расположены друг под другом. Порты согласованы по высоте, ветвления отмечены узлами, стрелки указывают вход. В <a href="https://www.mathworks.com/help/simulink/ug/bus_tracing_highlight.png">режиме трассировки</a> выделяется непрерывная цепь вместе с блоками. Направление слева направо и особое размещение обратной связи описаны в <a href="https://www.mathworks.com/help/simulink/mdl_gd/maab/db_0141signalflowinsimulinkmodels.html">MAB db_0141</a>. Для электрического соединения важнее различить контакт, пересечение и свободный вывод.</p>
+<p>На <a href="https://habr.com/ru/articles/652601/">схеме LineSim</a> тонкий проводник соединяет более выраженные контуры компонентов. В <a href="https://habr.com/ru/companies/nanosoft/articles/527912/">примере с осциллографом</a> видны <a href="https://habrastorage.org/r/w1560/webt/tl/e_/pe/tle_peexuz4-sleu5pi08rjd-ja.png">сплошные сигналы и штриховые уровни</a>, отдельно — <a href="https://habrastorage.org/r/w1560/webt/kt/bw/tn/ktbwtnzybwprk4q4tkivnqmuxzw.png">измерения выбранного вывода</a>. У тёмных кривых на чёрном поле есть риск потери видимости. Предложение для нового экрана — ослабить сетку, проверить контраст рядов и сохранить имя вывода у числового результата. <a href="https://resources.sw.siemens.com/en-US/product-demo-utilizing-hyperlynx-linesim-to-discover-and-fix-signal-integrity-issues/">Siemens</a> описывает задачу анализа целостности сигналов. Вид окон установлен по приведённым учебным снимкам.</p>
+<p><a href="https://2021.help.altair.com/2021/feko/topics/feko/bank/graph_line_styling_feko_t_b-graph_2d-postfeko.htm">POSTFEKO 2021</a> позволяет отдельно менять рисунок, цвет и толщину ряда. У графической линии <a href="https://www.mathworks.com/help/matlab/ref/matlab.graphics.chart.primitive.line-properties.html">MATLAB</a> исходная толщина 0,5 pt. В <a href="https://support.ptc.com/help/mathcad/r12.0/en/PTC_Mathcad_Help/about_traces_and_axis_expressions.html">Mathcad Prime 12</a> для кривой указана категория Thin. Это параметры графиков. Переносить их на рамку поля или фокус клавиатуры нельзя.</p>
+<h3 id="windows-6">Где остаётся сообщение</h3>
+<div class="table" tabindex="0" role="region" aria-label="Таблица. При необходимости прокрутите по горизонтали"><table>
+<thead>
+<tr>
+<th scope="col">Источник</th>
+<th scope="col">Визуальная связь и решение для проекта</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.mathworks.com/help/matlab/matlab_prog/check-code-for-errors-and-warnings.html">MATLAB Code Analyzer</a></td>
+<td>Метка у строки и список проблем с номерами. Для одиночной ошибки достаточно привязки к месту. Для серии нужен переход из списка</td>
+</tr>
+<tr>
+<td><a href="https://www.mathworks.com/help/simulink/slref/diagnosticviewer.html">Simulink Diagnostic Viewer</a></td>
+<td>В <a href="https://www.mathworks.com/help/simulink/slref/dv-error-source.png">примере</a> можно сопоставить строку с портом и выделенный блок. В разборе предупреждения видны <a href="https://www.mathworks.com/help/simulink/slref/diagnostic-viewer.png">варианты действия</a></td>
+</tr>
+<tr>
+<td><a href="https://support.ptc.com/help/mathcad/r12.0/en/PTC_Mathcad_Help/about_error_tracing.html">Mathcad Prime</a></td>
+<td>Выражение отмечено прямо на листе. Свяжите зависимую ошибку с первым проблемным определением</td>
+</tr>
+<tr>
+<td><a href="https://2025.help.altair.com/2025/feko/topics/feko/bank/notification_centre_feko_c_b-cadfeko-example1.htm">CADFEKO Notification Centre</a></td>
+<td>Статус модели виден даже при скрытой панели. В <a href="https://2025.help.altair.com/2025/feko/topics/feko/user_guide/cadfeko/window_cf_layout_feko_r-cadfeko.htm">обзоре окна</a> показан кадр 2022.1 в документации 2025. Оранжевые рамки с номерами принадлежат руководству</td>
+</tr>
+<tr>
+<td><a href="https://help.figma.com/hc/en-us/articles/360039813234-Manage-your-notification-preferences">Уведомления Figma</a></td>
+<td>События собраны в список с признаком прочтения. Для расчётов нужно отдельно хранить состояние неисправности и факт ознакомления</td>
+</tr>
+<tr>
+<td><a href="https://habr.com/ru/companies/nanosoft/articles/527690/">Диалог LineSim при экспорте</a></td>
+<td>В <a href="https://habrastorage.org/r/w1560/webt/b7/wi/qf/b7wiqfbhfsioxhvs7ymv-vrnbh4.jpeg">подтверждении перезаписи</a> ответ сформулирован как Yes или No. Для нового диалога предпочтительнее имя файла и конкретная команда «Заменить файл»</td>
+</tr>
+</tbody>
+</table></div>
+<p>Практические границы задают <a href="https://www.carbondesignsystem.com/building-blocks/core/components/notification/guidelines">рекомендации по типам уведомлений</a> и <a href="https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html">WCAG 4.1.3</a>. Для фонового результата сохраните фокус и возможность вернуться к записи. Если выбор закрывает диалог, явно верните пользователя к объекту.</p>
+<h3 id="windows-7">Стартовые размеры и проверка</h3>
+<div class="table" tabindex="0" role="region" aria-label="Таблица. При необходимости прокрутите по горизонтали"><table>
+<thead>
+<tr>
+<th scope="col">Для плотного веба при 100%</th>
+<th scope="col">Предлагаемый вариант, CSS px</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Подпись и значение</td>
+<td>14/20 обычным начертанием, в плотной таблице 13/18</td>
+</tr>
+<tr>
+<td>Заголовок секции и окна</td>
+<td>14/20 и 16–18/22–24 полужирным</td>
+</tr>
+<tr>
+<td>Поле и меню</td>
+<td>Поле 30–32 по высоте, радиус 2–4, строка меню 26–30</td>
+</tr>
+<tr>
+<td>Интервалы</td>
+<td>От метки сверху до поля 4, между колонками 8–12, между группами 12–16</td>
+</tr>
+<tr>
+<td>Толщины</td>
+<td>Граница и сетка 1, штрих пиктограммы 1–1,5, кривая 1,5–2, отдельный фокус от 2</td>
+</tr>
+</tbody>
+</table></div>
+<p>Отправная точка для текста — <a href="https://fluent2.microsoft.design/typography">типографика Fluent</a>. Остальные размеры являются проектными ориентирами. Они не измерены по чужим снимкам. Для настольного приложения сверьте системную тему, масштаб ОС и действующие компоненты. Проверьте <a href="https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html">размер цели указателя</a> отдельно от рисунка значка.</p>
+<p>В <a href="../.agents/skills/engineering-ui/assets/parameter-window.html">учебном окне</a> раскройте «Модель», закройте меню клавишей Escape. Измените усиление с 2 на 5. До применения на схеме останется 2,40 В. После применения ожидается 6,00 В при пределе 5,00 В. В диалоге предела введите 0. Проверьте, где появилась ошибка, и отмените правку. Это локальный пример организации окна с простым умножением. Продукты сравнивались по документации и изображениям, без испытаний их установленных версий.</p>
 <a class="back" href="#top">↑ В начало</a></section></main></div></body></html>

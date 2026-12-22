@@ -5,15 +5,22 @@
   const names={codex:'Codex',opencode:'OpenCode',claude:'Claude Code',plain:'Обычный текст'};
   const all=q=>Array.from(document.querySelectorAll(q));
   const text=(id,val)=>{by(id).textContent=val};
+  let copyVersion=0;
+  function clearCopy(){
+    copyVersion++;
+    text('planCopyStatus','');
+    text('outputCopyStatus','');
+  }
   function note(message,error=false){
+    clearCopy();
     text('notice',message);
     by('notice').className=error?'error':'';
-    if(message)by('notice').scrollIntoView({block:'nearest'});
   }
   function changed(v=true){
     dirty=v;
     text('dirty',v?'Есть изменения. Сохраните JSON до закрытия вкладки.':'Данные в памяти вкладки. Для продолжения сохраните JSON.');
     text('notice','');
+    clearCopy();
   }
   function make(tag,content,cls){
     const el=document.createElement(tag);
@@ -408,6 +415,7 @@
     text('modeHint',{design:'План экрана без изменения кода.',audit:'Разбор снимков с опорой на исследования. Компоновка, текст и вкладки. Код останется без изменений.',build:'Агенту понадобится доступ к коду проекта.',test:'Задания для участников и критерии приёмки.'}[p.mode]);
   }
   function output(){
+    clearCopy();
     const prompt=by('format').value==='prompt';
     by('agentLabel').hidden=!prompt;
     by('download').hidden=prompt;
@@ -517,11 +525,17 @@
   };
   async function copy(prompt){
     if(!verifyDraft())return;
+    clearCopy();
+    const version=copyVersion;
     const value=api.documentText(p,prompt);
-    try{await navigator.clipboard.writeText(value);note('Текст скопирован.')}
+    try{
+      await navigator.clipboard.writeText(value);
+      if(version===copyVersion)text(tab==='plan'?'planCopyStatus':'outputCopyStatus',prompt?'Задание скопировано.':'Отчёт скопирован.');
+    }
     catch(e){
+      if(version!==copyVersion)return;
       by('format').value=prompt?'prompt':'md';go('output');by('result').focus();by('result').select();
-      note('Автокопирование недоступно. Текст выделен, нажмите ⌘C или Ctrl+C.');
+      text('outputCopyStatus','Автокопирование недоступно. Текст выделен, нажмите ⌘C или Ctrl+C.');
     }
   }
   by('copy').onclick=()=>copy(true);

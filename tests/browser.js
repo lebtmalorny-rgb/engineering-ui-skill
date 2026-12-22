@@ -45,6 +45,22 @@ async function test(){
   click('[data-tab=plan]');
   const controls=[...doc.querySelectorAll('button,select,textarea,input')].filter(e=>!e.closest('[hidden],details'));
   assert.deepEqual(controls.slice(controls.indexOf($('#context'))+1,controls.indexOf($('#copy'))).map(e=>e.id),['mode','client']);
+  let finishCopy;
+  Object.defineProperty(w.navigator,'clipboard',{value:{writeText:()=>new Promise(resolve=>{finishCopy=resolve})}});
+  const firstCopy=$('#copy').onclick();
+  click('[data-tab=output]');finishCopy();await firstCopy;
+  assert(!$('#planCopyStatus').textContent&&!$('#outputCopyStatus').textContent);
+  const secondCopy=$('#copyText').onclick();
+  finishCopy();await secondCopy;
+  assert($('#outputCopyStatus').textContent&&!$('#notice').textContent);
+  set('format','md');assert(!$('#outputCopyStatus').textContent);
+  set('format','prompt');click('[data-tab=plan]');
+  w.navigator.clipboard.writeText=async()=>{throw Error('clipboard unavailable')};
+  await $('#copy').onclick();
+  assert(!$('#output').hidden&&$('#outputCopyStatus').textContent);
+  assert.equal(doc.activeElement,$('#result'));
+  assert.equal($('#result').selectionEnd,$('#result').value.length);
+  click('[data-tab=plan]');
   for(const domain of ['calc','admin']){
     click('[data-domain='+domain+']');
     const options=Array.from($('#scenario').options).map(o=>o.value);assert.equal(options.length,3);

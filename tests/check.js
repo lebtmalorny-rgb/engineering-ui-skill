@@ -80,8 +80,10 @@ try{
   assert(!api.dataScale(gray).pass);
   assert(api.documentText(gray,true).includes('Ниже 3:1'));
   // Product research stays separate from reusable guidance, labels and generated text.
-  const branded=/vcenter|vsphere|vmware|autodesk|\bfusion\b|matlab|simulink|ui[ -]ux[ -]pro[ -]max|cloudscape|carbondesignsystem|radix[ -]?(ui|colors)|uswds/i;
+  const branded=/vcenter|vsphere|vmware|autodesk|\bfusion\b|matlab|simulink|figma|feko|mathcad|hyperlynx|linesim|ui[ -]ux[ -]pro[ -]max|cloudscape|carbondesignsystem|radix[ -]?(ui|colors)|uswds/i;
   const skill=path.join(root,'.agents/skills/engineering-ui');
+  const specimen='assets/parameter-window.html';
+  assert.doesNotMatch(fs.readFileSync(path.join(skill,specimen),'utf8'),branded);
   for(const file of ['SKILL.md','agents/openai.yaml',...fs.readdirSync(path.join(skill,'references')).map(f=>'references/'+f),...fs.readdirSync(path.join(skill,'scripts')).map(f=>'scripts/'+f)]){
     assert.doesNotMatch(fs.readFileSync(path.join(skill,file),'utf8'),branded,file);
   }
@@ -208,7 +210,8 @@ try{
   const project=path.join(tmp,'Мой проект');fs.mkdirSync(project);
   for(const args of [['shared'],['all'],['opencode'],['all','--project',project],['opencode','--project',project]])check(0,'sh',['install.command',...args]);
   for(const dir of ['.agents/skills','.claude/skills','.config/opencode/skills','Мой проект/.agents/skills','Мой проект/.opencode/skills','Мой проект/.claude/skills']){
-    for(const file of ['SKILL.md','references/forms.md','references/colors.md','references/modeling.md','references/typography.md','references/panels.md','references/workspace.md','scripts/palette.js','scripts/NOTICE-colors.txt','scripts/typography.js'])
+    assert.deepEqual(fs.readFileSync(path.join(tmp,dir,'engineering-ui',specimen)),fs.readFileSync(path.join(skill,specimen)));
+    for(const file of ['SKILL.md','references/forms.md','references/colors.md','references/modeling.md','references/typography.md','references/visual.md','references/feedback.md','references/panels.md','references/workspace.md','scripts/palette.js','scripts/NOTICE-colors.txt','scripts/typography.js'])
       assert(fs.existsSync(path.join(tmp,dir,'engineering-ui',file)));
     check(0,process.execPath,[path.join(tmp,dir,'engineering-ui/scripts/run.js'),'palette','dark']);
     check(0,process.execPath,[path.join(tmp,dir,'engineering-ui/scripts/run.js'),'scale','lines','irisDark']);

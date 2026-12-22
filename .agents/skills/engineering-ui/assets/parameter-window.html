@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Канал измерения · Учебная модель</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#202831;--sub:#4b5967;--line:#cdd3da;--edge:#78838e;--tint:#e2effc;--accent:#145999;--bar:#f4f6f8;--err:#ae251a}
+body{margin:0;font:normal .875rem/1.43 system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+main{max-width:1200px;margin:4vh auto;border:1px solid var(--line)}
+header,nav,footer,.actions,.caption{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,nav,footer,.caption{padding:6px 12px;border-bottom:1px solid var(--line)}
+header,footer,.caption{background:var(--bar);justify-content:space-between}
+h1,h2,p{margin:0} h1{font-size:1rem} h2{font-size:inherit} h1,h2{font-weight:600}
+.sub,footer{color:var(--sub);font-size:.8125rem}
+button,input,select{font:inherit;color:inherit;background:white;border:1px solid var(--edge);border-radius:3px;padding:4px 8px;min-height:32px;min-width:0}
+button,select{cursor:pointer}
+button:hover,button[aria-expanded=true],#menu button:focus{background:var(--tint)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);border-color:var(--accent);color:white}
+.primary:hover{background:#0d477c}
+nav{position:relative;gap:4px;padding:3px 6px}
+nav button{border-color:transparent;display:flex;align-items:center;gap:8px}
+nav svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.3}
+#toggle svg{width:12px} .divider{height:20px;border-left:1px solid var(--line);margin:0 4px}
+#menu{position:absolute;left:6px;top:100%;width:min(255px,95%);background:white;border:1px solid var(--edge);padding:3px;box-shadow:0 3px 8px #1f36551f;z-index:1}
+#menu button{width:100%;text-align:left;border:0;border-radius:0;min-height:28px;padding:4px 8px;display:grid;grid-template-columns:16px 1fr auto;gap:6px}
+#menu button::before{content:""} #menu [aria-checked=true]::before{content:"✓"}
+#menu button:focus-visible{outline-offset:-2px}
+hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 366px}
+.sheet{overflow:auto;display:grid;align-items:center;min-height:300px}
+.grid{background:radial-gradient(#dce2e9 .75px,transparent 1px) 0 0 / 16px 16px}
+.sheet svg{display:block;width:100%;min-width:640px;max-width:800px;margin:auto}
+.sheet text{fill:var(--ink);font-size:14px;text-anchor:middle}
+.sheet path,.sheet rect{vector-effect:non-scaling-stroke}
+aside{border-left:1px solid var(--line)}
+form{padding:16px}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) 104px 24px;gap:8px;align-items:baseline;margin-bottom:14px}
+.fields label{grid-column:1}.fields input{text-align:right;width:100%}
+.fields .error{grid-column:1/-1}
+[aria-invalid=true]{border-color:var(--err)}
+.error{color:var(--err)}
+.actions{justify-content:flex-end;margin-top:14px}
+#state{min-height:40px;margin-top:12px}
+#result{border-top:1px solid var(--line);padding:12px 16px}
+#result p{margin-top:6px}
+footer{border-bottom:0;border-top:1px solid var(--line)}
+dialog{padding:0;color:inherit;border:1px solid var(--edge);width:min(370px,95%);box-shadow:0 4px 18px #21344b27}
+dialog::backdrop{background:#1f2c4233}
+dialog .actions{border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:1200px){main{margin:0}}
+@media(max-width:1008px){.workspace{grid-template-columns:100%}aside{border:0;border-top:1px solid var(--line)}.sheet{min-height:240px}}
+@media(max-width:380px){.fields{grid-template-columns:1fr 28px}.fields label{grid-column:1/-1}.fields input,.fields select{grid-column:1}}
+@media(pointer:coarse){button,select,input,#menu button{min-height:44px}}
+</style>
+<main>
+  <header><h1>Канал измерения</h1><span class="sub">Учебная модель</span></header>
+  <nav aria-label="Команды модели">
+    <button id="toggle" aria-haspopup="menu" aria-controls="menu" aria-expanded="false">Модель <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+    <div id="menu" role="menu" aria-labelledby="toggle" hidden>
+      <button role="menuitem" tabindex="-1" id="settings">Предел сигнала…</button>
+      <button role="menuitemcheckbox" aria-checked="true" tabindex="-1" id="grid">Сетка</button>
+      <hr role="separator">
+      <button role="menuitem" tabindex="-1" id="initial">Вернуть пример</button>
+    </div>
+    <span class="divider"></span>
+    <button id="edit"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 4h4m3 0h7M1 12h8m3 0h3"/><circle cx="6.5" cy="4" r="1.8"/><circle cx="10.5" cy="12" r="1.8"/></svg>Предел сигнала…</button>
+  </nav>
+  <div class="workspace">
+    <div id="sheet" class="sheet grid" tabindex="0" role="region" aria-label="Схема измерения">
+      <svg viewBox="0 0 680 280" role="img" aria-labelledby="diagram">
+        <title id="diagram">Модель усилителя</title>
+        <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 8,4 0,8" fill="#202831"/></marker></defs>
+        <g stroke="#202831" stroke-width="1.25" fill="none" marker-end="url(#arrow)">
+          <path d="M116 90H236"/><path d="M316 90H508"/><path d="M388 90V206H508"/>
+        </g>
+        <circle cx="388" cy="90" r="3" fill="#202831"/>
+        <g fill="white" stroke="#202831" stroke-width="1.5">
+          <rect x="36" y="66" width="80" height="48"/>
+          <path d="M236 48L316 90 236 132Z"/>
+          <rect x="508" y="66" width="126" height="48"/><rect x="508" y="182" width="126" height="48"/>
+        </g>
+        <rect x="228" y="40" width="96" height="100" stroke="#145999" fill="none" stroke-width="2"/>
+        <text id="inValue" x="76" y="95"></text><text x="76" y="136">Источник</text>
+        <text x="176" y="80">Вход</text><text id="gainValue" x="261" y="95"></text><text x="276" y="162">Усилитель K2</text>
+        <text x="418" y="80">Выход</text><text id="outValue" x="571" y="95"></text><text x="571" y="136">Показание</text>
+        <text id="limitValue" x="571" y="211"></text><text x="571" y="252">Сравнение</text>
+      </svg>
+    </div>
+    <aside>
+      <div class="caption"><h2>Параметры канала</h2><span>K2</span></div>
+      <form id="params" novalidate>
+        <div class="fields">
+          <label for="voltage">Напряжение на входе</label>
+          <input id="voltage" inputmode="decimal" value="1,20" aria-describedby="unit voltageError"><span id="unit">В</span>
+          <p id="voltageError" class="error" hidden></p>
+          <label for="gain">Коэффициент усиления</label>
+          <select id="gain"><option>1</option><option selected>2</option><option>5</option><option>10</option></select>
+        </div>
+        <div class="actions"><button type="button" id="revert">Отменить правки</button><button class="primary">Применить</button></div>
+        <p id="state" role="status"></p>
+      </form>
+      <div id="result" role="status"><h2>Результат</h2><p id="reading"></p><p id="summary"></p></div>
+    </aside>
+  </div>
+  <footer><span>Модель · Источник → K2 → Показание</span><span>U<sub>вых</sub> = U<sub>вх</sub> × K</span></footer>
+</main>
+<dialog id="dialog" aria-labelledby="dialogTitle">
+  <div class="caption"><h2 id="dialogTitle">Предел выходного сигнала</h2></div>
+  <form id="limits" novalidate>
+    <div class="fields">
+      <label for="limit">Верхний предел</label>
+      <input id="limit" inputmode="decimal" aria-describedby="limitUnit limitError" autofocus><span id="limitUnit">В</span>
+      <p id="limitError" class="error" hidden></p>
+    </div>
+    <div class="actions"><button type="button" id="cancel">Отмена</button><button class="primary">Применить</button></div>
+  </form>
+</dialog>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const show=(id,text)=>{el(id).textContent=text};
+const decimal=n=>(n/100).toFixed(2).replace('.',',');
+const volts=n=>decimal(n)+' В';
+const menu=el('menu'),toggle=el('toggle'),items=Array.from(menu.querySelectorAll('button'));
+const dialog=el('dialog');
+let input=120,gain=2,limit=500;
+function render(){
+  const output=input*gain;
+  show('inValue',volts(input));show('gainValue',gain);show('outValue',volts(output));
+  show('limitValue','> '+volts(limit));
+  const text=volts(input)+' × '+gain+' = '+volts(output);
+  show('diagram','Усилитель K2. '+text+'. Предел '+volts(limit));
+  show('reading',text);
+  el('summary').className=output>limit?'error':'';
+  show('summary',output>limit?'Превышение на '+volts(output-limit)+' при пределе '+volts(limit):'Предел '+volts(limit)+' не превышен.');
+}
+function error(id,text=''){
+  el(id).setAttribute('aria-invalid',String(Boolean(text)));
+  show(id+'Error',text);el(id+'Error').hidden=!text;
+  if(text)el(id).focus();
+}
+function read(id){
+  const raw=el(id).value.trim().replace(',','.');
+  const n=Math.round(Number(raw)*100);
+  if(!/^\d+(\.\d{1,2})?$/.test(raw)||n>10000||n<(id==='limit'?1:0)){
+    error(id,'Введите от '+(id==='limit'?'0,01':'0')+' до 100 В, до двух знаков после запятой.');return null;
+  }
+  error(id);return n;
+}
+function restore(){
+  el('voltage').value=decimal(input);el('gain').value=String(gain);
+  error('voltage');show('state','');render();
+}
+el('params').oninput=()=>{show('state','Есть правки. На схеме показаны применённые значения.')};
+el('params').onsubmit=e=>{
+  e.preventDefault();const v=read('voltage');if(v===null)return;
+  input=v;gain=Number(el('gain').value);restore();show('state','Параметры применены.');
+};
+el('revert').onclick=restore;
+function openLimit(){
+  el('limit').value=decimal(limit);error('limit');dialog.showModal();
+}
+el('edit').onclick=openLimit;
+el('cancel').onclick=()=>dialog.close();
+el('limits').onsubmit=e=>{
+  e.preventDefault();const v=read('limit');if(v===null)return;
+  limit=v;render();dialog.close();
+};
+function closeMenu(focus=true){
+  menu.hidden=true;toggle.setAttribute('aria-expanded','false');if(focus)toggle.focus();
+}
+function openMenu(index=0){
+  menu.hidden=false;toggle.setAttribute('aria-expanded','true');items[index].focus();
+}
+toggle.onclick=()=>menu.hidden?openMenu():closeMenu();
+for(const item of items)item.onpointerenter=e=>{if(e.pointerType==='mouse')item.focus()};
+toggle.onkeydown=e=>{
+  if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();openMenu(e.key==='ArrowUp'?items.length-1:0)}
+};
+menu.onkeydown=e=>{
+  const i=items.indexOf(document.activeElement);
+  const dest={ArrowDown:(i+1)%items.length,ArrowUp:(i+items.length-1)%items.length,Home:0,End:items.length-1};
+  if(Object.hasOwn(dest,e.key)){e.preventDefault();items[dest[e.key]].focus()}
+  if(e.key==='Escape'){e.preventDefault();closeMenu()}
+};
+document.addEventListener('click',e=>{if(!menu.hidden&&!toggle.contains(e.target)&&!menu.contains(e.target))closeMenu(false)});
+document.addEventListener('focusin',e=>{if(!menu.hidden&&!menu.contains(e.target)&&e.target!==toggle)closeMenu(false)});
+el('settings').onclick=()=>{closeMenu();openLimit()};
+el('grid').onclick=()=>{el('grid').setAttribute('aria-checked',String(el('sheet').classList.toggle('grid')));closeMenu()};
+el('initial').onclick=()=>{input=120;gain=2;limit=500;restore();closeMenu()};
+restore();
+</script>
+</html>
